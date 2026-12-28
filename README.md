@@ -1,0 +1,87 @@
+# Werkbank
+
+**Temporary access for Claude to rebuild a WordPress site. Install, work, lock, remove.**
+
+A small WordPress plugin that speaks [MCP](https://modelcontextprotocol.io), plus a local hub for many sites. No build step, no service, no account. Built by [pxl.systems](https://pxl.systems). Deutsch: [README.de.md](README.de.md)
+
+![The Werkbank page in WordPress: access status, a draft waiting for approval and the change journal](docs/werkbank.png)
+
+> **Early version (0.6.0).** Developed and tried on a local test site (WordPress 7.2, PHP 8.2), not yet on customer sites. The admin page and the tool descriptions are in German.
+
+## What you can ask
+
+- "Rebuild the home page of example.com as a draft and show me how it looks on a phone."
+- "Change the opening hours in the footer."
+- "Which of my sites have plugin updates waiting?"
+- "Undo the last change."
+
+## How it keeps you in control
+
+- A key expires after 1 to 14 days. Only its hash is stored.
+- Changes go live directly, or wait until a person approves them.
+- Content and settings changes are journalled and can be undone, by Claude or on the admin page.
+- One click locks the access. Deleting the plugin removes key and journal.
+
+## What it can do
+
+46 tools:
+
+| Area | Tools |
+|---|---|
+| Pages and posts | `list_content`, `get_content`, `create_content`, `create_draft_copy`, `update_content`, `set_front_page`, `go_live`, `request_approval` |
+| Design | `get_design`, `set_global_styles`, `set_page_css`, `get_css`, `set_css`, `list_templates`, `get_template`, `set_template`, `get_pattern`, `get_theme_mods`, `set_theme_mod`, `preview_link` |
+| Page builders | `page_outline`, `element_change` |
+| Menus and media | `list_menus`, `create_menu`, `update_menu_item`, `list_media`, `import_media`, `upload_ticket`, `set_alt_text` |
+| Content types | `list_types`, `save_post_type`, `save_taxonomy`, `remove_type`, `list_terms`, `save_term`, `set_terms` |
+| Site and plugins | `site_info`, `list_options`, `get_option`, `set_option`, `plugin_action`, `list_abilities`, `run_ability`, `rest_get` |
+| Journal | `list_changes`, `undo` |
+
+The hub adds `list_sites`. Preview links work for one hour without a login.
+
+Page builders: Elementor (tried with 4.4.4, classic widgets), Divi 4 and 5, WPBakery, Bricks (edit only) and blocks. Divi, WPBakery and Bricks are only tested against their data format, not a real installation.
+
+## Requirements
+
+- WordPress 6.2 or newer, PHP 7.4 or newer (the declared minimum, older versions than the tested ones are untried)
+- `list_abilities` and `run_ability` need the WordPress Abilities API (6.9 or newer)
+- Node.js 18 or newer and [Claude Code](https://claude.com/claude-code) or another MCP client
+
+## Quick start
+
+Back up the site first. Then:
+
+```bash
+git clone https://github.com/iamsaad82/werkbank.git
+cd werkbank
+zip -r werkbank.zip werkbank
+npm install -g .
+claude mcp add --scope user werkbank -- werkbank
+```
+
+1. In WordPress, upload `werkbank.zip` under Plugins and activate it.
+2. Open Tools → Werkbank and create a key.
+3. Run `werkbank add https://example.com` and paste the key.
+4. Start a new Claude session and work.
+5. When done, lock the access and delete the plugin.
+
+`werkbank check` lists all sites with updates and expiry, `werkbank remove example.com` forgets one. Keys are stored in `~/.config/werkbank/sites.json` (mode 600).
+
+## Limits, read before use
+
+- **The key works like an administrator login.** Werkbank never executes PHP sent to it and writes no arbitrary files, but content may contain scripts, and abilities of other plugins may do more.
+- Installing new plugins is off unless you allow it when creating the key.
+- Non-public content types (orders, form entries, code snippets) are blocked. There are no tools for users or passwords.
+- Plugin installs and updates cannot be undone, and neither can abilities.
+- Secrets in settings are hidden by name. This is not complete.
+- CSS, menus, templates and theme settings take effect immediately, in review mode too.
+- Site content reaches the AI service you connect. For customer sites, check your data protection agreements first.
+
+## Development
+
+The hub ships a fixed tool list in `hub/tools.json`, so a compromised site cannot change what the assistant reads. After changing tools, regenerate the file from `tools/list` of your own test site. Security reports: see [SECURITY.md](SECURITY.md).
+
+## Licence
+
+GPL-2.0-or-later, see [LICENSE](LICENSE). The fonts in `werkbank/assets/` are under the SIL Open Font License. No warranty.
+
+Not affiliated with WordPress or Anthropic.

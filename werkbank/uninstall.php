@@ -1,0 +1,8 @@
+<?php
+/** Beim Löschen: Schlüssel und Protokoll (mit alten Werten) entfernen. Eigene Inhaltstypen bleiben. */
+if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
+	exit;
+}
+
+delete_option( 'werkbank_access' );
+delete_option( 'werkbank_journal' );

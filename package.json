@@ -1,0 +1,12 @@
+{
+  "name": "werkbank-hub",
+  "version": "0.6.0",
+  "description": "One MCP connection for many WordPress sites running the Werkbank plugin.",
+  "private": true,
+  "type": "module",
+  "bin": { "werkbank": "hub/werkbank.mjs" },
+  "files": ["hub"],
+  "engines": { "node": ">=18" },
+  "license": "GPL-2.0-or-later",
+  "author": "pxl.systems"
+}

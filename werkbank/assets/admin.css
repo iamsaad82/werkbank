@@ -1,0 +1,72 @@
+/* pxl.systems-Design, nur auf der Werkbank-Seite. Schriften liegen bei: nichts von fremden Servern. */
+@font-face { font-family: 'wbk-titel'; src: url(outfit.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'wbk-text'; src: url(instrument-sans.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'wbk-mono'; src: url(jetbrains-mono.woff2) format('woff2'); font-weight: 100 800; font-display: swap; }
+
+#wpcontent { padding-left: 0; }
+#wpbody-content { padding-bottom: 0; }
+body.tools_page_werkbank { background: #f6f7f8; }
+#wpfooter { display: none; }
+
+.wrap.wbk { --leise: #50565c; --linie: #dadde1; --punkt: #4fa394; margin: 0; color: #121416; font: 16px/1.55 wbk-text, system-ui, sans-serif; }
+.wbk *, .wbk *::before { box-sizing: border-box; }
+.wbk p { font-size: inherit; margin: 0; max-width: 65ch; }
+.wbk a { color: inherit; }
+.wbk form { margin: 0; }
+.wbk h1, .wbk h2, .wbk-marke b { font-family: wbk-titel, system-ui, sans-serif; font-weight: 600; color: #121416; letter-spacing: -.022em; margin: 0; padding: 0; text-wrap: balance; }
+.wbk h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1.04; }
+.wbk h1 span { display: block; color: var(--leise); }
+.wbk h2 { font-size: 1.85rem; line-height: 1.15; }
+.wbk small { display: block; color: var(--leise); font-size: .875rem; }
+
+.wbk header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; min-height: 4rem; padding: 0 1.5rem; border-bottom: 1px solid var(--linie); }
+.wbk-marke { display: grid; line-height: 1.2; }
+.wbk-marke b { font-size: 1.05rem; }
+.wbk .wbk-marke a { font: 400 .7rem wbk-mono, monospace; color: var(--leise); text-decoration: none; }
+.wbk nav { display: flex; gap: 1.5rem; }
+.wbk nav a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .9rem; text-decoration: none; border-bottom: 2px solid transparent; }
+.wbk nav a:hover { border-color: var(--punkt); }
+
+.wbk-spalte { max-width: 43rem; margin: 0 auto; padding: 0 1.5rem 3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.wbk section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 2.25rem 0; border-bottom: 1px solid var(--linie); }
+.wbk section:last-child { border-bottom: 0; }
+.wbk .wbk-start { padding: 3rem 0 2.25rem; justify-items: start; }
+.wbk-intro { font-size: 1.1rem !important; color: var(--leise); }
+.wbk section.wbk-karte { background: #fff; border: 2px solid var(--punkt); border-radius: 16px; padding: 1.25rem; margin-top: 1.5rem; }
+
+.wbk .wbk-knopf { min-height: 2.75rem; padding: .45rem 1.25rem; font: 500 .9rem wbk-text, system-ui, sans-serif; color: #121416; background: transparent; border: 1px solid var(--linie); border-radius: 99px; cursor: pointer; }
+.wbk .wbk-knopf:hover { border-color: #121416; }
+.wbk .wbk-haupt { background: #121416; color: #f6f7f8; border-color: transparent; }
+.wbk .wbk-haupt:hover { background: #2f7a6d; color: #fff; border-color: transparent; }
+.wbk .wbk-gefahr { color: #a3261d; }
+.wbk :focus-visible, .wbk-chips input:focus-visible + span { outline: 3px solid var(--punkt); outline-offset: 2px; }
+
+.wbk ul { margin: 0; border-top: 1px solid var(--linie); }
+.wbk li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0; padding: .75rem 0; border-bottom: 1px solid var(--linie); }
+.wbk li > div { min-width: 0; overflow-wrap: anywhere; }
+.wbk summary { display: flex; align-items: center; gap: .6rem; min-height: 3rem; cursor: pointer; font-weight: 500; list-style: none; }
+.wbk summary::-webkit-details-marker { display: none; }
+.wbk summary::before { content: '+'; font-family: wbk-mono, monospace; color: #2f7a6d; }
+.wbk details[open] > summary::before { content: '−'; }
+.wbk details > p { color: var(--leise); padding-bottom: .75rem; }
+.wbk table.diff { font-size: .85rem; }
+
+.wbk-neu { display: grid; gap: 1rem; }
+.wbk fieldset { margin: 0; padding: 0; border: 0; }
+.wbk legend { font-weight: 500; margin-bottom: .4rem; padding: 0; }
+.wbk-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.wbk-chips label { position: relative; }
+.wbk-chips input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.wbk-chips span { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .4rem 1.1rem; border: 1px solid var(--linie); border-radius: 99px; cursor: pointer; }
+.wbk-chips input:checked + span { background: #121416; border-color: #121416; color: #f6f7f8; }
+.wbk-haken { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; }
+.wbk .wbk-neu .wbk-haupt { min-height: 3.25rem; font-size: 1rem; }
+.wbk-reihe { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.wbk-kopie { display: flex; align-items: center; gap: .75rem; }
+.wbk-kopie code { flex: 1; min-width: 0; overflow-wrap: anywhere; user-select: all; background: #f6f7f8; border-radius: 12px; padding: .6rem .8rem; font: .8rem wbk-mono, monospace; }
+.wbk .wbk-meldung { margin-top: 1.5rem; padding: .75rem .9rem; border-radius: 12px; max-width: none; }
+.wbk .wbk-ok { background: #e3f3e8; color: #14603a; }
+.wbk .wbk-error { background: #fdf0da; color: #7a4300; }
+
+.wbk footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; padding: 2rem 1.5rem; background: #0b0d0e; color: #8c8f91; font-size: .875rem; }
+.wbk footer a { color: #edeae3; font-family: wbk-titel, system-ui, sans-serif; font-weight: 600; text-decoration: none; }

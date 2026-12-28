@@ -1,0 +1,969 @@
+[
+ {
+  "name": "site_info",
+  "description": "WordPress, PHP, Theme, Plugins, Startseite, Menüorte.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "list_content",
+  "description": "Seiten, Beiträge oder anderer Inhaltstyp.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "type": "string"
+    },
+    "search": {
+     "type": "string"
+    },
+    "page": {
+     "type": "integer"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "get_content",
+  "description": "Ein Inhalt mit Rohtext (samt Baukasten-Layout) und Metadaten.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "create_draft_copy",
+  "description": "Kopie als Entwurf mit Layout und Metadaten, der Weg zum Ändern von Live-Seiten. Liefert Vorschau-Link.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "title": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "create_content",
+  "description": "Neuen Entwurf anlegen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "content": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "title"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "update_content",
+  "description": "Titel, Inhalt, Auszug, Status, Slug oder Metadaten ändern. replace ersetzt eine genau einmal vorkommende Stelle im Inhalt.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "title": {
+     "type": "string"
+    },
+    "content": {
+     "type": "string"
+    },
+    "excerpt": {
+     "type": "string"
+    },
+    "status": {
+     "type": "string"
+    },
+    "slug": {
+     "type": "string"
+    },
+    "meta": {
+     "type": "object"
+    },
+    "replace": {
+     "type": "object",
+     "properties": {
+      "old": {
+       "type": "string"
+      },
+      "new": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "set_front_page",
+  "description": "Startseite festlegen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "list_options",
+  "description": "Namen der Einstellungen, die zu search passen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "search": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "search"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "get_option",
+  "description": "Eine Einstellung lesen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "set_option",
+  "description": "Eine Einstellung setzen. value darf beliebiges JSON sein.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "value": {}
+   },
+   "required": [
+    "name",
+    "value"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "get_theme_mods",
+  "description": "Theme-Einstellungen (bei YOOtheme: config).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "set_theme_mod",
+  "description": "Eine Theme-Einstellung setzen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "value": {}
+   },
+   "required": [
+    "name",
+    "value"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "get_css",
+  "description": "Zusätzliches CSS lesen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "set_css",
+  "description": "Zusätzliches CSS vollständig ersetzen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "css": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "css"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "list_menus",
+  "description": "Menüs mit Einträgen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "update_menu_item",
+  "description": "Titel, Adresse oder Reihenfolge eines Menüeintrags ändern.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "title": {
+     "type": "string"
+    },
+    "url": {
+     "type": "string"
+    },
+    "order": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "list_media",
+  "description": "Medien suchen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "search": {
+     "type": "string"
+    },
+    "page": {
+     "type": "integer"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "import_media",
+  "description": "Bild von einer Adresse in die Mediathek holen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "url": {
+     "type": "string"
+    },
+    "alt": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "url"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "set_alt_text",
+  "description": "Alternativtext eines Bildes setzen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "alt": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "alt"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "plugin_action",
+  "description": "Plugin installieren (slug von wordpress.org), aktivieren, deaktivieren oder aktualisieren (Datei wie in site_info).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "install",
+      "activate",
+      "deactivate",
+      "update"
+     ]
+    },
+    "plugin": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "action",
+    "plugin"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "preview_link",
+  "description": "Adresse, unter der eine Seite oder ein Entwurf 1 Stunde lang ohne Anmeldung zu sehen ist. Im Browser öffnen und Screenshots in Desktop- und Handybreite machen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "get_design",
+  "description": "Farben, Schriften, Abstände, Inhaltsbreite, Stile, Block-Vorlagen und Seitenvorlagen des Themes.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "get_pattern",
+  "description": "Inhalt einer Block-Vorlage.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "list_templates",
+  "description": "Vorlagen (kind: template) oder Kopf- und Fußteile (kind: part) eines Block-Themes. Seitenvorlage wählen: update_content mit meta _wp_page_template.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "get_template",
+  "description": "Inhalt einer Vorlage.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "set_template",
+  "description": "Vorlage ersetzen. Wirkt sofort auf der ganzen Website, nur mit Zustimmung.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string"
+    },
+    "content": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "content"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "set_global_styles",
+  "description": "Globale Stile eines Block-Themes ergänzen (wie theme.json: styles, settings). Wirkt sofort auf der ganzen Website, nur mit Zustimmung.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "styles": {
+     "type": "object"
+    },
+    "settings": {
+     "type": "object"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "set_page_css",
+  "description": "CSS, das nur auf dieser Seite gilt (ersetzt das bisherige Seiten-CSS). Bei Baukasten-Seiten ohne Wirkung.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "css": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "css"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "upload_ticket",
+  "description": "Einmal-Adresse, um eine Bilddatei vom eigenen Rechner mit curl hochzuladen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "create_menu",
+  "description": "Menü anlegen (items: title und url oder page_id). Block-Themes nutzen stattdessen create_content mit type wp_navigation.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    },
+    "location": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "items"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "page_outline",
+  "description": "Erkennt den Baukasten (Elementor, Divi 4 und 5, WPBakery, Bricks, Blöcke) und listet die Elemente mit Kennung und Einstellungen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "element_change",
+  "description": "Ein Element ändern (settings zusammenführen, html ersetzt den Inhalt), kopieren oder entfernen. Danach page_outline neu lesen, Kennungen können sich verschieben.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "action": {
+     "type": "string",
+     "enum": [
+      "update",
+      "copy",
+      "remove"
+     ]
+    },
+    "element": {
+     "type": "string"
+    },
+    "settings": {
+     "type": "object"
+    },
+    "html": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "action",
+    "element"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "list_abilities",
+  "description": "Werkzeuge, die WordPress und Plugins selbst anbieten (Abilities).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "search": {
+     "type": "string"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "run_ability",
+  "description": "Eine Ability ausführen. Kein undo; bei Schreibendem vorher an einem Entwurf arbeiten.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "input": {}
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "rest_get",
+  "description": "REST-Route lesend aufrufen, auch die von Plugins. Ohne route: Namensräume.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "route": {
+     "type": "string"
+    },
+    "params": {
+     "type": "object"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "request_approval",
+  "description": "Entwurf zur Freigabe vorlegen. note: was sich ändert, in Sätzen für den Kunden.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "note": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "note"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "go_live",
+  "description": "Entwurf oder Kopie live stellen (nur bei direktem Zugang). Eine Kopie ersetzt die ursprüngliche Seite, mit undo.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "force": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "list_types",
+  "description": "Alle Inhaltstypen (auch eigene CPTs) mit Anzahl, Feldern und Taxonomien. Inhalte: list_content, create_content mit type.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "save_post_type",
+  "description": "Eigenen Inhaltstyp anlegen oder ändern (fields: key, label, type). Bleibt auch ohne Werkbank bestehen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "slug": {
+     "type": "string"
+    },
+    "singular": {
+     "type": "string"
+    },
+    "plural": {
+     "type": "string"
+    },
+    "public": {
+     "type": "boolean"
+    },
+    "has_archive": {
+     "type": "boolean"
+    },
+    "hierarchical": {
+     "type": "boolean"
+    },
+    "supports": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "icon": {
+     "type": "string"
+    },
+    "url": {
+     "type": "string"
+    },
+    "fields": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    }
+   },
+   "required": [
+    "slug"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "save_taxonomy",
+  "description": "Taxonomie anlegen oder ändern.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "slug": {
+     "type": "string"
+    },
+    "singular": {
+     "type": "string"
+    },
+    "plural": {
+     "type": "string"
+    },
+    "post_types": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "hierarchical": {
+     "type": "boolean"
+    },
+    "url": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "slug"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "remove_type",
+  "description": "Selbst angelegten Inhaltstyp (kind: post_type) oder Taxonomie (kind: taxonomy) abmelden. Inhalte bleiben gespeichert.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string"
+    },
+    "slug": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "slug"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "list_terms",
+  "description": "Begriffe einer Taxonomie.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "taxonomy": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "taxonomy"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "save_term",
+  "description": "Begriff anlegen, mit id ändern.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "taxonomy": {
+     "type": "string"
+    },
+    "id": {
+     "type": "integer"
+    },
+    "name": {
+     "type": "string"
+    },
+    "slug": {
+     "type": "string"
+    },
+    "parent": {
+     "type": "integer"
+    },
+    "description": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "taxonomy"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "set_terms",
+  "description": "Begriffe eines Inhalts ersetzen (Namen oder Kennungen; neue Namen werden angelegt).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "taxonomy": {
+     "type": "string"
+    },
+    "terms": {
+     "type": "array",
+     "items": {}
+    }
+   },
+   "required": [
+    "id",
+    "taxonomy",
+    "terms"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ },
+ {
+  "name": "list_changes",
+  "description": "Protokoll der Änderungen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "undo",
+  "description": "Eine Änderung aus dem Protokoll zurücknehmen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "change": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "change"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false
+  }
+ }
+]
