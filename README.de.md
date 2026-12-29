@@ -1,7 +1,7 @@
 # Werkbank
 
 ![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
-![Version 0.11.0](https://img.shields.io/badge/version-0.11.0-informational)
+![Version 0.12.0](https://img.shields.io/badge/version-0.12.0-informational)
 ![WordPress 6.2+](https://img.shields.io/badge/WordPress-6.2%2B-21759b?logo=wordpress&logoColor=white)
 ![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)
 ![Node 18+](https://img.shields.io/badge/Node.js-18%2B-5fa04e?logo=nodedotjs&logoColor=white)
@@ -16,7 +16,7 @@ Lizenz: GPL-2.0-or-later. Keine Gewähr, vor jedem Einsatz eine Sicherung anlege
 
 ## Installieren
 
-1. **WordPress:** [werkbank.zip](https://github.com/iamsaad82/werkbank/releases/latest/download/werkbank.zip) unter Plugins → Installieren → Plugin hochladen, aktivieren. Genau diese Datei nehmen: „Source code (zip)“ und „Download ZIP“ von GitHub lehnt WordPress ab („kein gültiger Header“).
+1. **WordPress:** [werkbank.zip](https://github.com/iamsaad82/werkbank/releases/latest/download/werkbank.zip) unter Plugins → Installieren → Plugin hochladen, aktivieren. Genau diese Datei nehmen: „Source code (zip)“ und „Download ZIP“ von GitHub lehnt WordPress ab („kein gültiger Header“). Ab 0.12.0 erscheinen neue Versionen unter „Plugins“ wie jedes Update: Die Seite fragt dafür die GitHub-Releases bei `api.github.com` ab, du klickst auf „Jetzt aktualisieren“.
 2. **Claude**, einmal je Computer: in Claude Desktop [werkbank.mcpb](https://github.com/iamsaad82/werkbank/releases/latest/download/werkbank.mcpb) doppelklicken, für Claude Code `npm install -g github:iamsaad82/werkbank && werkbank setup`.
 3. **Verbinden:** in Claude „Verbinde example.com mit der Werkbank“ schreiben, im Browser auf **Erlauben** klicken. Kein Schlüssel zum Kopieren.
 

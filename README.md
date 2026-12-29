@@ -1,7 +1,7 @@
 # Werkbank
 
 ![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
-![Version 0.11.0](https://img.shields.io/badge/version-0.11.0-informational)
+![Version 0.12.0](https://img.shields.io/badge/version-0.12.0-informational)
 ![WordPress 6.2+](https://img.shields.io/badge/WordPress-6.2%2B-21759b?logo=wordpress&logoColor=white)
 ![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)
 ![Node 18+](https://img.shields.io/badge/Node.js-18%2B-5fa04e?logo=nodedotjs&logoColor=white)
@@ -14,7 +14,7 @@ A small WordPress plugin that speaks [MCP](https://modelcontextprotocol.io), plu
 
 ![The Werkbank page in WordPress: access status, a draft waiting for approval and the change journal](docs/werkbank-en.png)
 
-> **Early version (0.11.0).** Developed and tried on a local test site (WordPress 7.2, PHP 8.2), not yet on customer sites. The admin page is in English or German; the tool descriptions are in German.
+> **Early version (0.12.0).** Developed and tried on a local test site (WordPress 7.2, PHP 8.2), not yet on customer sites. The admin page is in English or German; the tool descriptions are in German.
 
 ## What you can ask
 
@@ -63,6 +63,8 @@ Page builders: Elementor (tried with 4.4.4, classic widgets), Divi 4 and 5, WPBa
 Back up the site first.
 
 **1. WordPress.** Download [werkbank.zip](https://github.com/iamsaad82/werkbank/releases/latest/download/werkbank.zip), upload it under Plugins → Add new → Upload, activate. Take exactly this file: WordPress rejects GitHub's “Source code (zip)” and “Download ZIP” with “no valid header”.
+
+Later versions show up under Plugins like any other update (from 0.12.0): the site asks the GitHub releases of this repository, at `api.github.com`, and you click “update now”.
 
 **2. Claude.** Once per computer:
 
