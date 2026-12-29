@@ -16,7 +16,7 @@ Lizenz: GPL-2.0-or-later. Keine Gewähr, vor jedem Einsatz eine Sicherung anlege
 
 ## Installieren
 
-1. **WordPress:** [werkbank.zip](https://github.com/iamsaad82/werkbank/releases/latest/download/werkbank.zip) unter Plugins → Installieren → Plugin hochladen, aktivieren.
+1. **WordPress:** [werkbank.zip](https://github.com/iamsaad82/werkbank/releases/latest/download/werkbank.zip) unter Plugins → Installieren → Plugin hochladen, aktivieren. Genau diese Datei nehmen: „Source code (zip)“ und „Download ZIP“ von GitHub lehnt WordPress ab („kein gültiger Header“).
 2. **Claude**, einmal je Computer: in Claude Desktop [werkbank.mcpb](https://github.com/iamsaad82/werkbank/releases/latest/download/werkbank.mcpb) doppelklicken, für Claude Code `npm install -g github:iamsaad82/werkbank && werkbank setup`.
 3. **Verbinden:** in Claude „Verbinde example.com mit der Werkbank“ schreiben, im Browser auf **Erlauben** klicken. Kein Schlüssel zum Kopieren.
 

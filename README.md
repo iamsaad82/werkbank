@@ -61,7 +61,7 @@ Page builders: Elementor (tried with 4.4.4, classic widgets), Divi 4 and 5, WPBa
 
 Back up the site first.
 
-**1. WordPress.** Download [werkbank.zip](https://github.com/iamsaad82/werkbank/releases/latest/download/werkbank.zip), upload it under Plugins → Add new → Upload, activate.
+**1. WordPress.** Download [werkbank.zip](https://github.com/iamsaad82/werkbank/releases/latest/download/werkbank.zip), upload it under Plugins → Add new → Upload, activate. Take exactly this file: WordPress rejects GitHub's “Source code (zip)” and “Download ZIP” with “no valid header”.
 
 **2. Claude.** Once per computer:
 
