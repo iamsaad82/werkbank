@@ -206,7 +206,7 @@ function serve() {
 		}
 		if (m.id === undefined || !m.method) return;
 		try {
-			if (m.method === 'initialize') send({ id: m.id, result: { protocolVersion: m.params?.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'werkbank', version: '0.10.0' }, instructions: INSTRUCTIONS } });
+			if (m.method === 'initialize') send({ id: m.id, result: { protocolVersion: m.params?.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'werkbank', version: '0.10.1' }, instructions: INSTRUCTIONS } });
 			else if (m.method === 'ping') send({ id: m.id, result: {} });
 			else if (m.method === 'tools/list') send({ id: m.id, result: { tools: toolList() } });
 			else if (m.method === 'tools/call') send({ id: m.id, result: await call(m.params?.name, m.params?.arguments) });
