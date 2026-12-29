@@ -1,7 +1,7 @@
 # Werkbank
 
 ![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
-![Version 0.10.1](https://img.shields.io/badge/version-0.10.1-informational)
+![Version 0.11.0](https://img.shields.io/badge/version-0.11.0-informational)
 ![WordPress 6.2+](https://img.shields.io/badge/WordPress-6.2%2B-21759b?logo=wordpress&logoColor=white)
 ![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)
 ![Node 18+](https://img.shields.io/badge/Node.js-18%2B-5fa04e?logo=nodedotjs&logoColor=white)
@@ -53,6 +53,10 @@ Was pro Kunde per SSH nötig war, wandert als Werkzeug in dieses Plugin.
 ## Finden
 
 `find_text` sagt, wo ein Text steht: Seiten, Baukasten-Layouts, Vorlagen, Menüs, Widgets, Theme-Einstellungen und CSS.
+
+## Updates vorher prüfen
+
+`update_check` zeigt, was gegen offene Plugin-Updates spricht: Voraussetzungen, fehlende Lizenz, Sprünge der Hauptversion, zusammengehörige Plugins und solche, zu denen WordPress nichts weiß. Es führt nichts aus und sagt Konflikte nicht sicher voraus.
 
 ## Rankingschutz beim Umbau
 

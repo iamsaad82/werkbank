@@ -11,6 +11,17 @@
   }
  },
  {
+  "name": "update_check",
+  "description": "Vor Updates: was dagegen spricht (Voraussetzungen, fehlende Lizenz, Versionssprünge, zusammengehörige Plugins, Plugins ohne Auskunft). Führt nichts aus.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
   "name": "list_content",
   "description": "Seiten, Beiträge oder anderer Inhaltstyp.",
   "inputSchema": {

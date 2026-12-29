@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Werkbank
  * Description: Befristeter MCP-Zugang zum Umbauen dieser Website. Nach der Arbeit deaktivieren und löschen.
- * Version:     0.10.1
+ * Version:     0.11.0
  * Author:      PXL Systems
  * License:     GPL-2.0-or-later
  * Requires at least: 6.2
@@ -13,11 +13,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WERKBANK_VERSION', '0.10.1' );
+define( 'WERKBANK_VERSION', '0.11.0' );
 require_once __DIR__ . '/includes/access.php';
 require_once __DIR__ . '/includes/journal.php';
 require_once __DIR__ . '/includes/seo.php';
 require_once __DIR__ . '/includes/report.php';
+require_once __DIR__ . '/includes/updates.php';
 require_once __DIR__ . '/includes/connect.php';
 require_once __DIR__ . '/includes/tools.php';
 require_once __DIR__ . '/includes/design.php';

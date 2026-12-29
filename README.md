@@ -1,7 +1,7 @@
 # Werkbank
 
 ![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
-![Version 0.10.1](https://img.shields.io/badge/version-0.10.1-informational)
+![Version 0.11.0](https://img.shields.io/badge/version-0.11.0-informational)
 ![WordPress 6.2+](https://img.shields.io/badge/WordPress-6.2%2B-21759b?logo=wordpress&logoColor=white)
 ![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)
 ![Node 18+](https://img.shields.io/badge/Node.js-18%2B-5fa04e?logo=nodedotjs&logoColor=white)
@@ -14,7 +14,7 @@ A small WordPress plugin that speaks [MCP](https://modelcontextprotocol.io), plu
 
 ![The Werkbank page in WordPress: access status, a draft waiting for approval and the change journal](docs/werkbank-en.png)
 
-> **Early version (0.10.1).** Developed and tried on a local test site (WordPress 7.2, PHP 8.2), not yet on customer sites. The admin page is in English or German; the tool descriptions are in German.
+> **Early version (0.11.0).** Developed and tried on a local test site (WordPress 7.2, PHP 8.2), not yet on customer sites. The admin page is in English or German; the tool descriptions are in German.
 
 ## What you can ask
 
@@ -44,6 +44,7 @@ A small WordPress plugin that speaks [MCP](https://modelcontextprotocol.io), plu
 | Site and plugins | `site_info`, `list_options`, `get_option`, `set_option`, `plugin_action`, `list_abilities`, `run_ability`, `rest_get` |
 | Search rankings | `seo_snapshot`, `seo_compare`, `redirects` |
 | Journal and handover | `list_changes`, `undo`, `report_summary` |
+| Before updates | `update_check` |
 
 The admin page also builds a **handover report** for your customer: what was done, the before and after comparison, every change, and whether access is locked. Print it or save it as PDF before you delete the plugin.
 

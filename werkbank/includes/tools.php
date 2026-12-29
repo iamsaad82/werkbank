@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Werkbank_Tools {
 
 	/** Einstellungen, die niemand über den Schlüssel ändern darf. */
-	const LOCKED = '/^(siteurl|home|admin_email|new_admin_email|default_role|users_can_register|active_plugins|template|stylesheet|cron|rewrite_rules|upload_path|upload_url_path|werkbank_.*|wbt_.*|.*user_roles|.*(_key|_salt|_secret|_token|_pass|_pwd|password|passwd).*)$/i';
+	const LOCKED = '/^(siteurl|home|admin_email|new_admin_email|default_role|users_can_register|active_plugins|template|stylesheet|cron|rewrite_rules|upload_path|upload_url_path|werkbank_.*|wbt_.*|.*user_roles|.*(_key|_salt|_secret|_token|_pass|_pwd|password|passwd|apikey|api_?auth|licen[cs]e|secret|token).*|_(site_)?transient_.*)$/i';
 
 	/** Nicht öffentliche Inhaltstypen, die zum Gestalten gebraucht werden. */
 	const DESIGN_TYPES = array( 'attachment', 'nav_menu_item', 'wp_block', 'wp_navigation', 'wp_template', 'wp_template_part', 'elementor_library', 'bricks_template', 'et_pb_layout', 'et_template', 'et_header_layout', 'et_body_layout', 'et_footer_layout', 'fl-builder-template' );
@@ -51,6 +51,7 @@ class Werkbank_Tools {
 		};
 		return array(
 			$t( 'site_info', 'WordPress, PHP, Theme, Plugins, Startseite, Menüorte.', array(), array(), true ),
+			$t( 'update_check', 'Vor Updates: was dagegen spricht (Voraussetzungen, fehlende Lizenz, Versionssprünge, zusammengehörige Plugins, Plugins ohne Auskunft). Führt nichts aus.', array(), array(), true ),
 			$t( 'list_content', 'Seiten, Beiträge oder anderer Inhaltstyp.', array( 'type' => $s, 'search' => $s, 'page' => $i ), array(), true ),
 			$t( 'find_text', 'Wo steht ein Text? Durchsucht Seiten, Beiträge, Baukasten-Layouts, Vorlagen, Menüs, Widgets, Theme-Einstellungen und CSS, mit Fundstelle. Bei Bitten wie „ändere die Öffnungszeiten“ zuerst aufrufen.', array( 'text' => $s ), array( 'text' ), true ),
 			$t( 'get_content', 'Ein Inhalt mit Rohtext (samt Baukasten-Layout) und Metadaten.', array( 'id' => $i ), array( 'id' ), true ),
@@ -148,6 +149,10 @@ class Werkbank_Tools {
 		return $out;
 	}
 
+	private static function update_check() {
+		return Werkbank_Updates::check();
+	}
+
 	private static function site_info() {
 		$theme   = wp_get_theme();
 		$plugins = array();
@@ -235,7 +240,7 @@ class Werkbank_Tools {
 				$fields[ $key ] = get_post_meta( $p->ID, $key, true );
 			}
 			foreach ( $fields as $field => $value ) {
-				$found = self::hit( $value, $text );
+				$found = self::hit( self::mask( $value ), $text );
 				if ( null !== $found ) {
 					$out[] = array( 'id' => $p->ID, 'type' => $p->post_type, 'status' => $p->post_status, 'title' => $p->post_title, 'field' => $field, 'snippet' => $found );
 					break;
@@ -379,9 +384,13 @@ class Werkbank_Tools {
 		if ( is_array( $v ) || is_object( $v ) ) {
 			$out = array();
 			foreach ( (array) $v as $k => $x ) {
-				$out[ $k ] = preg_match( '/(key|secret|token|pass|pwd|password|passwd|salt)$/i', (string) $k ) && $x ? '[verborgen]' : self::mask( $x );
+				$out[ $k ] = preg_match( '/(key|secret|token|pass|pwd|password|passwd|salt|auth|licen[cs]e)$/i', (string) $k ) && $x ? '[verborgen]' : self::mask( $x );
 			}
 			return $out;
+		}
+		// Schlüssel stecken auch in Adressen, z. B. ?license=… in Download-Links.
+		if ( is_string( $v ) ) {
+			return preg_replace( '/([?&](?:amp;)?[\w-]*(?:key|token|secret|password|passwd|pwd|auth|licen[cs]e|signature)=)[^&#\s"\'<>\\\\]+/i', '$1[verborgen]', $v );
 		}
 		return $v;
 	}

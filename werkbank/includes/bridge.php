@@ -48,7 +48,7 @@ class Werkbank_Bridge {
 		if ( empty( $f['readonly'] ) ) {
 			Werkbank_Journal::add( 'external', $name, null, 'Ability ausgeführt: ' . $name . ' (ohne undo)' );
 		}
-		return array( 'result' => $result );
+		return array( 'result' => Werkbank_Tools::mask( $result ) );
 	}
 
 	public static function rest_get( $route, $params ) {
