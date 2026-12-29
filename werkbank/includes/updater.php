@@ -13,6 +13,8 @@ class Werkbank_Updater {
 	const REPO  = 'https://github.com/iamsaad82/werkbank';
 	const API   = 'https://api.github.com/repos/iamsaad82/werkbank/releases/latest';
 	const CACHE = 'werkbank_release';
+	/** Bis zu dieser WordPress-Version ausprobiert; vor einem Release nachziehen. */
+	const TESTED = '7.2';
 
 	public static function init() {
 		add_filter( 'update_plugins_github.com', array( __CLASS__, 'update' ), 10, 3 );
@@ -27,6 +29,16 @@ class Werkbank_Updater {
 
 	private static function file() {
 		return plugin_basename( dirname( __DIR__ ) . '/werkbank.php' );
+	}
+
+	private static function asset( $name ) {
+		return plugins_url( 'assets/' . $name, dirname( __DIR__ ) . '/werkbank.php' ) . '?ver=' . WERKBANK_VERSION;
+	}
+
+	/** Die Release-Texte sind Markdown; hier reichen Absätze, Fett und Kursiv. */
+	private static function notes( $text ) {
+		$text = preg_replace( array( '/\*\*(.+?)\*\*/s', '/\*(.+?)\*/s', '/`(.+?)`/' ), array( '<strong>$1</strong>', '<em>$1</em>', '<code>$1</code>' ), esc_html( $text ) );
+		return wpautop( $text );
 	}
 
 	/** Neuestes Release oder leer. Auch Fehlschläge werden gemerkt, sonst bremst jeder Aufruf. */
@@ -50,7 +62,7 @@ class Werkbank_Updater {
 
 	public static function update( $update, $plugin, $file ) {
 		$r = self::file() === $file ? self::release() : array();
-		return $r ? array( 'slug' => 'werkbank', 'version' => $r['version'], 'package' => $r['package'], 'url' => $r['url'], 'requires' => '6.2', 'requires_php' => '7.4' ) : $update;
+		return $r ? array( 'slug' => 'werkbank', 'version' => $r['version'], 'package' => $r['package'], 'url' => $r['url'], 'requires' => '6.2', 'requires_php' => '7.4', 'tested' => self::TESTED, 'icons' => array( 'svg' => self::asset( 'icon.svg' ), 'default' => self::asset( 'icon.svg' ) ) ) : $update;
 	}
 
 	/** „Details ansehen“ fragt sonst bei wordpress.org, wo es die Werkbank nicht gibt. */
@@ -59,6 +71,25 @@ class Werkbank_Updater {
 			return $result;
 		}
 		$r = self::release();
-		return $r ? (object) array( 'name' => 'Werkbank', 'slug' => 'werkbank', 'version' => $r['version'], 'author' => 'PXL Systems', 'homepage' => self::REPO, 'download_link' => $r['package'], 'sections' => array( 'changelog' => wpautop( esc_html( $r['notes'] ) ) ) ) : $result;
+		if ( ! $r ) {
+			return $result;
+		}
+		$about = Werkbank_Admin::t(
+			'Claude baut diese WordPress-Seite um: Zugang auf Zeit, Vorschau vor dem Veröffentlichen, Änderungen zum Zurücknehmen.',
+			'Claude rebuilds this WordPress site: temporary access, preview before publishing, changes you can undo.'
+		);
+		return (object) array(
+			'name'          => 'Werkbank',
+			'slug'          => 'werkbank',
+			'version'       => $r['version'],
+			'author'        => '<a href="https://pxl.systems">pxl.systems</a>',
+			'homepage'      => self::REPO,
+			'download_link' => $r['package'],
+			'requires'      => '6.2',
+			'requires_php'  => '7.4',
+			'tested'        => self::TESTED,
+			'banners'       => array( 'low' => self::asset( 'banner.svg' ), 'high' => self::asset( 'banner.svg' ) ),
+			'sections'      => array( 'description' => '<p>' . esc_html( $about ) . '</p>', 'changelog' => self::notes( $r['notes'] ) ),
+		);
 	}
 }
