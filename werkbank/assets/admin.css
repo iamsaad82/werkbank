@@ -35,6 +35,7 @@ body.tools_page_werkbank { background: #f6f7f8; }
 .wbk section.wbk-karte { background: #fff; border: 2px solid var(--punkt); border-radius: 16px; padding: 1.25rem; margin-top: 1.5rem; }
 
 .wbk .wbk-knopf { min-height: 2.75rem; padding: .45rem 1.25rem; font: 500 .9rem wbk-text, system-ui, sans-serif; color: #121416; background: transparent; border: 1px solid var(--linie); border-radius: 99px; cursor: pointer; }
+.wbk a.wbk-knopf { display: inline-flex; align-items: center; text-decoration: none; }
 .wbk .wbk-knopf:hover { border-color: #121416; }
 .wbk .wbk-haupt { background: #121416; color: #f6f7f8; border-color: transparent; }
 .wbk .wbk-haupt:hover { background: #2f7a6d; color: #fff; border-color: transparent; }

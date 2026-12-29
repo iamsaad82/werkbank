@@ -136,10 +136,21 @@ class Werkbank_SEO {
 				$findings[] = array( 'path' => $path, 'changed' => $changed );
 			}
 		}
+		// Ergebnis für den Übergabebericht merken.
+		if ( 0 === $offset ) {
+			$s['result'] = array( 'findings' => array(), 'new_paths' => array() );
+		}
 		$next = $offset + self::BATCH;
 		$out  = array( 'snapshot' => wp_date( 'c', $s['at'] ), 'of' => count( $s['pages'] ), 'findings' => $findings, 'next_offset' => $next < count( $s['pages'] ) ? $next : null );
 		if ( null === $out['next_offset'] ) {
 			$out['new_paths'] = array_values( array_diff( self::paths(), array_keys( $s['pages'] ) ) );
+		}
+		if ( isset( $s['result'] ) ) {
+			$s['result']['findings']  = array_merge( $s['result']['findings'], $findings );
+			$s['result']['complete']  = null === $out['next_offset'];
+			$s['result']['new_paths'] = isset( $out['new_paths'] ) ? $out['new_paths'] : array();
+			$s['result']['at']        = time();
+			update_option( self::OPT, $s, false );
 		}
 		return $out;
 	}

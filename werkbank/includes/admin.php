@@ -17,7 +17,7 @@ class Werkbank_Admin {
 	}
 
 	/** Deutsch für deutsche Benutzer, sonst Englisch. */
-	private static function t( $de, $en ) {
+	public static function t( $de, $en ) {
 		return 0 === strpos( determine_locale(), 'de' ) ? $de : $en;
 	}
 
@@ -52,7 +52,7 @@ class Werkbank_Admin {
 	}
 
 	/** Feld- und Einstellungsnamen im Protokoll für Menschen; wirkt auch auf alte Einträge. */
-	private static function readable( $note ) {
+	public static function readable( $note ) {
 		$fields = array(
 			'post_title' => self::t( 'Titel', 'title' ), 'post_content' => 'Text', 'post_excerpt' => self::t( 'Kurztext', 'excerpt' ), 'post_status' => 'Status', 'post_name' => self::t( 'Adresse', 'address' ),
 			'_wp_page_template' => self::t( 'Seitenvorlage', 'page template' ), '_thumbnail_id' => self::t( 'Beitragsbild', 'featured image' ), '_wp_attachment_image_alt' => self::t( 'Alternativtext', 'alt text' ),
@@ -207,6 +207,7 @@ class Werkbank_Admin {
 				echo '</li>';
 			}
 			echo count( $all ) > 10 ? '</ul></details>' : '</ul>';
+			echo '<div class="wbk-reihe"><a class="wbk-knopf" target="_blank" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=werkbank_report' ), 'werkbank_report' ) ) . '">' . esc_html( self::t( 'Übergabebericht öffnen', 'Open handover report' ) ) . '</a></div>';
 		}
 		echo '</section>';
 	}

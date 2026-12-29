@@ -1045,6 +1045,25 @@
   }
  },
  {
+  "name": "report_summary",
+  "description": "Zum Abschluss: in einfachen Sätzen für die Kundschaft festhalten, was gemacht wurde (ohne Fachbegriffe, nur Tatsachen). Erscheint im Übergabebericht. Vorher seo_compare laufen lassen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "text"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": true
+  }
+ },
+ {
   "name": "list_changes",
   "description": "Protokoll der Änderungen.",
   "inputSchema": {

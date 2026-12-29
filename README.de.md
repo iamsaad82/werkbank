@@ -1,7 +1,7 @@
 # Werkbank
 
 ![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
-![Version 0.8.0](https://img.shields.io/badge/version-0.8.0-informational)
+![Version 0.9.0](https://img.shields.io/badge/version-0.9.0-informational)
 ![WordPress 6.2+](https://img.shields.io/badge/WordPress-6.2%2B-21759b?logo=wordpress&logoColor=white)
 ![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)
 ![Node 18+](https://img.shields.io/badge/Node.js-18%2B-5fa04e?logo=nodedotjs&logoColor=white)
@@ -51,6 +51,10 @@ Was pro Kunde per SSH nötig war, wandert als Werkzeug in dieses Plugin.
 ## Rankingschutz beim Umbau
 
 `seo_snapshot` hält vorher fest, was Suchmaschinen sehen: Adressen, Titel, Beschreibung, erste Überschrift, noindex. `seo_compare` zeigt nach dem Umbau, was fehlt oder sich geändert hat. `redirects` legt dauerhafte Weiterleitungen an, nur auf die eigene Website. Dafür entsteht ein kleines Plugin, das auch ohne die Werkbank weiterleitet. Höchstens 500 Adressen, Weiterleitungen nur für Pfade ohne Query.
+
+## Übergabebericht
+
+Auf der Seite in WordPress: „Übergabebericht öffnen“, dann drucken oder als PDF sichern. Drin stehen die Zusammenfassung (`report_summary`), der Vorher-Nachher-Vergleich, alle geltenden Änderungen, ob der Zugang gesperrt ist und was auf der Website bleibt. Vor dem Löschen des Plugins sichern.
 
 ## Andocken
 

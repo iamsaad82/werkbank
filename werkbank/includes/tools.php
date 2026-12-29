@@ -98,6 +98,7 @@ class Werkbank_Tools {
 			$t( 'seo_snapshot', 'Vor einem Umbau festhalten, was Suchmaschinen sehen (Adressen, Titel, Beschreibung, H1, noindex). In Paketen: mit next_offset weiter, bis es null ist.', array( 'offset' => $i, 'replace' => array( 'type' => 'boolean' ) ) ),
 			$t( 'seo_compare', 'Nach dem Umbau mit dem Stand vergleichen: verschwundene Adressen, geänderte Titel und Überschriften, neues noindex, neue Adressen. In Paketen über next_offset.', array( 'offset' => $i ), array(), true ),
 			$t( 'redirects', 'Dauerhafte Weiterleitungen für verschwundene Adressen auflisten, anlegen (from: /alter-pfad, to: /neuer-pfad) oder entfernen. Wirkt sofort, nur mit Zustimmung.', array( 'action' => array( 'type' => 'string', 'enum' => array( 'list', 'add', 'remove' ) ), 'from' => $s, 'to' => $s ), array( 'action' ) ),
+			$t( 'report_summary', 'Zum Abschluss: in einfachen Sätzen für die Kundschaft festhalten, was gemacht wurde (ohne Fachbegriffe, nur Tatsachen). Erscheint im Übergabebericht. Vorher seo_compare laufen lassen.', array( 'text' => $s ), array( 'text' ) ),
 			$t( 'list_changes', 'Protokoll der Änderungen.', array(), array(), true ),
 			$t( 'undo', 'Eine Änderung aus dem Protokoll zurücknehmen.', array( 'change' => $i ), array( 'change' ) ),
 		);
@@ -286,6 +287,10 @@ class Werkbank_Tools {
 
 	private static function redirects( $a ) {
 		return Werkbank_SEO::redirects( (string) $a['action'], isset( $a['from'] ) ? $a['from'] : '', isset( $a['to'] ) ? $a['to'] : '' );
+	}
+
+	private static function report_summary( $a ) {
+		return Werkbank_Report::save_summary( $a['text'] );
 	}
 
 	private static function create_content( $a ) {
