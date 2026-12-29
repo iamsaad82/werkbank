@@ -63,7 +63,20 @@ class Werkbank_Updates {
 				foreach ( $installed as $other => $o ) {
 					if ( dirname( $other ) === $base && ( isset( $pending[ $file ] ) || isset( $pending[ $other ] ) ) ) {
 						$gap        = (int) $p['Version'] !== (int) $o['Version'] ? ' Die Versionen liegen jetzt schon auseinander.' : '';
-						$together[] = $o['Name'] . ' (' . $o['Version'] . ' → ' . $after[ $other ] . ') und ' . $p['Name'] . ' (' . $p['Version'] . ' → ' . $after[ $file ] . ') nur gemeinsam aktualisieren.' . $gap;
+						$names   = array();
+						$advice  = ' nur gemeinsam aktualisieren.';
+						foreach ( array( $other => $o, $file => $p ) as $f => $part ) {
+							if ( isset( $pending[ $f ] ) ) {
+								$names[] = $part['Name'] . ' (' . $part['Version'] . ' → ' . $after[ $f ] . ')';
+							} elseif ( isset( $current[ $f ] ) ) {
+								$names[] = $part['Name'] . ' (' . $part['Version'] . ', aktuell)';
+								$advice  = ' gehören zusammen. Vor dem Update prüfen, ob die Versionen zueinander passen.';
+							} else {
+								$names[] = $part['Name'] . ' (' . $part['Version'] . ', kein Update gemeldet)';
+								$advice  = ' gehören zusammen. Vorher klären, ob es für ' . $part['Name'] . ' ein Update gibt.';
+							}
+						}
+						$together[] = implode( ' und ', $names ) . $advice . $gap;
 					}
 				}
 			}
