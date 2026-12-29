@@ -9,6 +9,7 @@ class Werkbank_Admin {
 		add_action( 'admin_menu', function () {
 			$hook = add_management_page( 'Werkbank', 'Werkbank', 'manage_options', 'werkbank', array( __CLASS__, 'page' ) );
 			add_action( 'load-' . $hook, function () {
+				Werkbank_Connect::answer();
 				add_action( 'admin_enqueue_scripts', function () {
 					wp_enqueue_style( 'werkbank', plugins_url( 'assets/admin.css', __DIR__ ), array(), WERKBANK_VERSION );
 				} );
@@ -105,7 +106,8 @@ class Werkbank_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		$result = self::handle();
+		$connect = Werkbank_Connect::request();
+		$result  = self::handle();
 		echo '<div class="wrap wbk"><header><div class="wbk-marke"><b>Werkbank</b><a href="https://pxl.systems" target="_blank" rel="noopener">powered by pxl.systems</a></div>';
 		echo '<nav><a href="#wbk-zugang">' . esc_html( self::t( 'Zugang', 'Access' ) ) . '</a><a href="#wbk-aenderungen">' . esc_html( self::t( 'Änderungen', 'Changes' ) ) . '</a></nav></header><div class="wbk-spalte">';
 		// Meldungen anderer Plugins setzt WordPress hinter diese Marke.
@@ -114,6 +116,11 @@ class Werkbank_Admin {
 			if ( $result[ $key ] ) {
 				echo '<p class="wbk-meldung wbk-' . esc_attr( $key ) . '" role="' . esc_attr( $role ) . '">' . esc_html( $result[ $key ] ) . '</p>';
 			}
+		}
+		if ( $connect ) {
+			self::connect( $connect );
+			echo '</div></div>';
+			return;
 		}
 		self::status();
 		if ( $result['token'] ) {
@@ -128,11 +135,31 @@ class Werkbank_Admin {
 		echo '</section></div><footer><span>' . esc_html( self::t( 'Nach der Arbeit sperren und das Plugin löschen.', 'Lock and delete the plugin when done.' ) ) . '</span><span>powered by <a href="https://pxl.systems" target="_blank" rel="noopener">pxl.systems</a></span></footer></div>';
 	}
 
+	private static function connect( array $request ) {
+		echo '<section class="wbk-start"><h1>' . esc_html( self::t( 'Claude verbinden?', 'Connect Claude?' ) ) . ' <span>' . esc_html( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) . '</span></h1>';
+		echo '<p class="wbk-intro">' . esc_html( self::t( 'Die Werkbank auf deinem Computer möchte diese Website bearbeiten. Sie darf dann Inhalte, Design, Menüs, Einstellungen und Plugins ändern, wie ein Administrator. Erlaube das nur, wenn du das Verbinden gerade selbst gestartet hast.', 'Werkbank on your computer wants to edit this website. It can then change content, design, menus, settings and plugins, like an administrator. Allow this only if you started the connection yourself just now.' ) ) . '</p>';
+		echo '<form method="post" class="wbk-neu">';
+		wp_nonce_field( 'werkbank_connect' );
+		foreach ( $request as $key => $value ) {
+			echo '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( $value ) . '">';
+		}
+		self::choices();
+		echo '<div class="wbk-reihe"><button class="wbk-knopf wbk-haupt" name="werkbank_connect" value="allow">' . esc_html( self::t( 'Erlauben', 'Allow' ) ) . '</button>';
+		echo '<button class="wbk-knopf" name="werkbank_connect" value="deny">' . esc_html( self::t( 'Abbrechen', 'Cancel' ) ) . '</button></div>';
+		if ( Werkbank_Access::info() ) {
+			echo '<small>' . esc_html( self::t( 'Der bisherige Schlüssel wird damit ungültig.', 'This invalidates the previous key.' ) ) . '</small>';
+		}
+		echo '</form></section>';
+	}
+
 	private static function status() {
 		$a = Werkbank_Access::info();
 		echo '<section id="wbk-zugang" class="wbk-start">';
 		if ( ! $a ) {
-			echo '<h1>' . esc_html( self::t( 'Geschlossen.', 'Closed.' ) ) . ' <span>' . esc_html( self::t( 'Kein Schlüssel ist gültig.', 'No key is valid.' ) ) . '</span></h1></section>';
+			echo '<h1>' . esc_html( self::t( 'Geschlossen.', 'Closed.' ) ) . ' <span>' . esc_html( self::t( 'Kein Schlüssel ist gültig.', 'No key is valid.' ) ) . '</span></h1>';
+			echo '<p class="wbk-intro">' . esc_html( self::t( 'Zum Verbinden in Claude schreiben:', 'To connect, tell Claude:' ) ) . '</p>';
+			self::copy( sprintf( self::t( 'Verbinde %s mit der Werkbank', 'Connect %s to Werkbank' ), home_url() ) );
+			echo '</section>';
 			return;
 		}
 		$days = (int) ceil( ( $a['expires'] - time() ) / DAY_IN_SECONDS );
@@ -212,14 +239,18 @@ class Werkbank_Admin {
 		echo '</section>';
 	}
 
-	private static function form() {
-		echo '<section><h2>' . esc_html( self::t( 'Neuer Schlüssel.', 'New key.' ) ) . '</h2><form method="post" class="wbk-neu">';
-		wp_nonce_field( 'werkbank' );
+	private static function choices() {
 		echo '<fieldset><legend>' . esc_html( self::t( 'Gültig für', 'Valid for' ) ) . '</legend>';
 		self::chips( 'days', array( 3 => self::t( '3 Tage', '3 days' ), 7 => self::t( '7 Tage', '7 days' ), 14 => self::t( '14 Tage', '14 days' ) ), 3 );
 		echo '</fieldset><fieldset><legend>' . esc_html( self::t( 'Änderungen', 'Changes' ) ) . '</legend>';
 		self::chips( 'mode', array( 'direct' => self::t( 'direkt live', 'live directly' ), 'review' => self::t( 'erst nach Freigabe', 'after approval' ) ), 'direct' );
 		echo '</fieldset><label class="wbk-haken"><input type="checkbox" name="install" value="1"> ' . esc_html( self::t( 'Neue Plugins erlauben', 'Allow new plugins' ) ) . '</label>';
+	}
+
+	private static function form() {
+		echo '<section><h2>' . esc_html( self::t( 'Neuer Schlüssel.', 'New key.' ) ) . '</h2><form method="post" class="wbk-neu">';
+		wp_nonce_field( 'werkbank' );
+		self::choices();
 		echo '<button class="wbk-knopf wbk-haupt" name="werkbank_action" value="create">' . esc_html( self::t( 'Schlüssel erzeugen', 'Create key' ) ) . '</button>';
 		echo '<small>' . esc_html( self::t( 'Der bisherige Schlüssel wird damit ungültig.', 'This invalidates the previous key.' ) ) . '</small></form></section>';
 	}

@@ -1,7 +1,7 @@
 # Werkbank
 
 ![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
-![Version 0.9.0](https://img.shields.io/badge/version-0.9.0-informational)
+![Version 0.10.0](https://img.shields.io/badge/version-0.10.0-informational)
 ![WordPress 6.2+](https://img.shields.io/badge/WordPress-6.2%2B-21759b?logo=wordpress&logoColor=white)
 ![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)
 ![Node 18+](https://img.shields.io/badge/Node.js-18%2B-5fa04e?logo=nodedotjs&logoColor=white)
@@ -13,6 +13,12 @@
 Befristeter MCP-Zugang zu einer WordPress-Seite, für Umbauten mit Claude. Von [pxl.systems](https://pxl.systems). English: [README.md](README.md)
 
 Lizenz: GPL-2.0-or-later. Keine Gewähr, vor jedem Einsatz eine Sicherung anlegen.
+
+## Installieren
+
+1. **WordPress:** [werkbank.zip](https://github.com/iamsaad82/werkbank/releases/latest/download/werkbank.zip) unter Plugins → Installieren → Plugin hochladen, aktivieren.
+2. **Claude**, einmal je Computer: in Claude Desktop [werkbank.mcpb](https://github.com/iamsaad82/werkbank/releases/latest/download/werkbank.mcpb) doppelklicken, für Claude Code `npm install -g github:iamsaad82/werkbank && werkbank setup`.
+3. **Verbinden:** in Claude „Verbinde example.com mit der Werkbank“ schreiben, im Browser auf **Erlauben** klicken. Kein Schlüssel zum Kopieren.
 
 ## Einsatz
 1. Sicherung der Kundenseite anlegen (Hoster oder `wp db export` + `wp-content`).
@@ -73,7 +79,8 @@ Beim Schlüssel wählen. **Direkt** (Standard): Claude ändert auch Live-Seiten,
 `hub/werkbank.mjs` ist die Zentrale: eine MCP-Verbindung für alle Seiten, jedes Werkzeug verlangt `site`.
 
     claude mcp add --scope user werkbank -- node /pfad/zu/werkbank.mjs
-    werkbank add https://kunde.de     # Schlüssel aus WordPress einfügen
+    werkbank connect kunde.de         # Browser öffnet sich, Erlauben klicken
+    werkbank add https://kunde.de     # ohne Browser: Schlüssel aus WordPress einfügen
     werkbank check                    # alle Seiten mit Updates und Ablauf
     werkbank remove kunde.de
 

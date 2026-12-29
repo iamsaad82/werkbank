@@ -1,7 +1,7 @@
 # Werkbank
 
 ![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
-![Version 0.9.0](https://img.shields.io/badge/version-0.9.0-informational)
+![Version 0.10.0](https://img.shields.io/badge/version-0.10.0-informational)
 ![WordPress 6.2+](https://img.shields.io/badge/WordPress-6.2%2B-21759b?logo=wordpress&logoColor=white)
 ![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)
 ![Node 18+](https://img.shields.io/badge/Node.js-18%2B-5fa04e?logo=nodedotjs&logoColor=white)
@@ -14,7 +14,7 @@ A small WordPress plugin that speaks [MCP](https://modelcontextprotocol.io), plu
 
 ![The Werkbank page in WordPress: access status, a draft waiting for approval and the change journal](docs/werkbank-en.png)
 
-> **Early version (0.9.0).** Developed and tried on a local test site (WordPress 7.2, PHP 8.2), not yet on customer sites. The admin page is in English or German; the tool descriptions are in German.
+> **Early version (0.10.0).** Developed and tried on a local test site (WordPress 7.2, PHP 8.2), not yet on customer sites. The admin page is in English or German; the tool descriptions are in German.
 
 ## What you can ask
 
@@ -59,23 +59,20 @@ Page builders: Elementor (tried with 4.4.4, classic widgets), Divi 4 and 5, WPBa
 
 ## Quick start
 
-Back up the site first. Then:
+Back up the site first.
 
-```bash
-git clone https://github.com/iamsaad82/werkbank.git
-cd werkbank
-zip -r werkbank.zip werkbank
-npm install -g .
-claude mcp add --scope user werkbank -- werkbank
-```
+**1. WordPress.** Download [werkbank.zip](https://github.com/iamsaad82/werkbank/releases/latest/download/werkbank.zip), upload it under Plugins → Add new → Upload, activate.
 
-1. In WordPress, upload `werkbank.zip` under Plugins and activate it.
-2. Open Tools → Werkbank and create a key.
-3. Run `werkbank add https://example.com` and paste the key.
-4. Start a new Claude session and work.
-5. When done, lock the access and delete the plugin.
+**2. Claude.** Once per computer:
 
-`werkbank check` lists all sites with updates and expiry, `werkbank remove example.com` forgets one. Keys are stored in `~/.config/werkbank/sites.json` (mode 600).
+- **Claude Desktop:** download [werkbank.mcpb](https://github.com/iamsaad82/werkbank/releases/latest/download/werkbank.mcpb) and double-click it.
+- **Claude Code:** `npm install -g github:iamsaad82/werkbank && werkbank setup`
+
+**3. Connect.** Tell Claude: *“Connect example.com to Werkbank.”* Your browser opens the site, you click **Allow**. No key to copy.
+
+When done, lock the access and delete the plugin.
+
+In a terminal, `werkbank connect example.com` does the same, `werkbank check` lists all sites with updates and expiry, `werkbank remove example.com` forgets one. If the browser is on another computer than Claude, create a key under Tools → Werkbank and use `werkbank add example.com`. Keys are stored in `~/.config/werkbank/sites.json` (mode 600).
 
 ## Limits, read before use
 
@@ -88,6 +85,8 @@ claude mcp add --scope user werkbank -- werkbank
 - Site content reaches the AI service you connect. For customer sites, check your data protection agreements first.
 
 ## Development
+
+`./build.sh` builds the two downloads into `dist/`.
 
 The hub ships a fixed tool list in `hub/tools.json`, so a compromised site cannot change what the assistant reads. After changing tools, regenerate the file from `tools/list` of your own test site. Security reports: see [SECURITY.md](SECURITY.md).
 
