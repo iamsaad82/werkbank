@@ -32,6 +32,24 @@
   }
  },
  {
+  "name": "find_text",
+  "description": "Wo steht ein Text? Durchsucht Seiten, Beiträge, Baukasten-Layouts, Vorlagen, Menüs, Widgets, Theme-Einstellungen und CSS, mit Fundstelle. Bei Bitten wie „ändere die Öffnungszeiten“ zuerst aufrufen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "text"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
   "name": "get_content",
   "description": "Ein Inhalt mit Rohtext (samt Baukasten-Layout) und Metadaten.",
   "inputSchema": {
@@ -67,7 +85,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": false
   }
  },
  {
@@ -91,7 +110,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": false
   }
  },
  {
@@ -138,7 +158,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -156,7 +177,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -212,7 +234,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -243,7 +266,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -272,7 +296,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -310,7 +335,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -349,7 +375,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": false
   }
  },
  {
@@ -371,7 +398,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -399,7 +427,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -507,7 +536,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -525,7 +555,8 @@
    }
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -547,7 +578,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -558,7 +590,8 @@
    "properties": {}
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": false
   }
  },
  {
@@ -586,7 +619,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -641,7 +675,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -675,7 +710,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -715,7 +751,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": false
   }
  },
  {
@@ -736,7 +773,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -798,7 +836,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -834,7 +873,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -856,7 +896,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -907,7 +948,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -934,7 +976,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  },
  {
@@ -963,7 +1006,8 @@
    ]
   },
   "annotations": {
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": true
   }
  }
 ]

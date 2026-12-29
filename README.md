@@ -1,12 +1,20 @@
 # Werkbank
 
+![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
+![Version 0.7.0](https://img.shields.io/badge/version-0.7.0-informational)
+![WordPress 6.2+](https://img.shields.io/badge/WordPress-6.2%2B-21759b?logo=wordpress&logoColor=white)
+![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)
+![Node 18+](https://img.shields.io/badge/Node.js-18%2B-5fa04e?logo=nodedotjs&logoColor=white)
+![MCP](https://img.shields.io/badge/protocol-MCP-121416)
+![Status: early](https://img.shields.io/badge/status-early-orange)
+
 **Temporary access for Claude to rebuild a WordPress site. Install, work, lock, remove.**
 
 A small WordPress plugin that speaks [MCP](https://modelcontextprotocol.io), plus a local hub for many sites. No build step, no service, no account. Built by [pxl.systems](https://pxl.systems). Deutsch: [README.de.md](README.de.md)
 
-![The Werkbank page in WordPress: access status, a draft waiting for approval and the change journal](docs/werkbank.png)
+![The Werkbank page in WordPress: access status, a draft waiting for approval and the change journal](docs/werkbank-en.png)
 
-> **Early version (0.6.0).** Developed and tried on a local test site (WordPress 7.2, PHP 8.2), not yet on customer sites. The admin page and the tool descriptions are in German.
+> **Early version (0.7.0).** Developed and tried on a local test site (WordPress 7.2, PHP 8.2), not yet on customer sites. The admin page is in English or German; the tool descriptions are in German.
 
 ## What you can ask
 
@@ -24,11 +32,11 @@ A small WordPress plugin that speaks [MCP](https://modelcontextprotocol.io), plu
 
 ## What it can do
 
-46 tools:
+47 tools:
 
 | Area | Tools |
 |---|---|
-| Pages and posts | `list_content`, `get_content`, `create_content`, `create_draft_copy`, `update_content`, `set_front_page`, `go_live`, `request_approval` |
+| Pages and posts | `list_content`, `find_text`, `get_content`, `create_content`, `create_draft_copy`, `update_content`, `set_front_page`, `go_live`, `request_approval` |
 | Design | `get_design`, `set_global_styles`, `set_page_css`, `get_css`, `set_css`, `list_templates`, `get_template`, `set_template`, `get_pattern`, `get_theme_mods`, `set_theme_mod`, `preview_link` |
 | Page builders | `page_outline`, `element_change` |
 | Menus and media | `list_menus`, `create_menu`, `update_menu_item`, `list_media`, `import_media`, `upload_ticket`, `set_alt_text` |

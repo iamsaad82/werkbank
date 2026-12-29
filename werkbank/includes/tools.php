@@ -15,6 +15,9 @@ class Werkbank_Tools {
 	/** Nicht öffentliche Inhaltstypen, die zum Gestalten gebraucht werden. */
 	const DESIGN_TYPES = array( 'attachment', 'nav_menu_item', 'wp_block', 'wp_navigation', 'wp_template', 'wp_template_part', 'elementor_library', 'bricks_template', 'et_pb_layout', 'et_template', 'et_header_layout', 'et_body_layout', 'et_footer_layout', 'fl-builder-template' );
 
+	/** Legen nur Neues an und ändern nichts Vorhandenes. */
+	const HARMLESS = array( 'create_draft_copy', 'create_content', 'import_media', 'upload_ticket', 'request_approval' );
+
 	/**
 	 * Nur öffentliche, Gestaltungs- und eigene Typen. Bestellungen, Formulareinträge
 	 * und Code-Schnipsel anderer Plugins sind nicht öffentlich und bleiben zu.
@@ -39,11 +42,17 @@ class Werkbank_Tools {
 			if ( $required ) {
 				$schema['required'] = $required;
 			}
-			return array( 'name' => $name, 'description' => $desc, 'inputSchema' => $schema, 'annotations' => array( 'readOnlyHint' => $read ) );
+			$hints = array( 'readOnlyHint' => $read );
+			if ( ! $read ) {
+				// Ohne Angabe gilt nach MCP jedes schreibende Werkzeug als zerstörend.
+				$hints['destructiveHint'] = ! in_array( $name, self::HARMLESS, true );
+			}
+			return array( 'name' => $name, 'description' => $desc, 'inputSchema' => $schema, 'annotations' => $hints );
 		};
 		return array(
 			$t( 'site_info', 'WordPress, PHP, Theme, Plugins, Startseite, Menüorte.', array(), array(), true ),
 			$t( 'list_content', 'Seiten, Beiträge oder anderer Inhaltstyp.', array( 'type' => $s, 'search' => $s, 'page' => $i ), array(), true ),
+			$t( 'find_text', 'Wo steht ein Text? Durchsucht Seiten, Beiträge, Baukasten-Layouts, Vorlagen, Menüs, Widgets, Theme-Einstellungen und CSS, mit Fundstelle. Bei Bitten wie „ändere die Öffnungszeiten“ zuerst aufrufen.', array( 'text' => $s ), array( 'text' ), true ),
 			$t( 'get_content', 'Ein Inhalt mit Rohtext (samt Baukasten-Layout) und Metadaten.', array( 'id' => $i ), array( 'id' ), true ),
 			$t( 'create_draft_copy', 'Kopie als Entwurf mit Layout und Metadaten, der Weg zum Ändern von Live-Seiten. Liefert Vorschau-Link.', array( 'id' => $i, 'title' => $s ), array( 'id' ) ),
 			$t( 'create_content', 'Neuen Entwurf anlegen.', array( 'type' => $s, 'title' => $s, 'content' => $s ), array( 'title' ) ),
@@ -160,7 +169,101 @@ class Werkbank_Tools {
 
 	private static function get_content( $a ) {
 		$p = self::post( $a['id'] );
-		return array( 'id' => $p->ID, 'type' => $p->post_type, 'status' => $p->post_status, 'title' => $p->post_title, 'slug' => $p->post_name, 'url' => get_permalink( $p ), 'content' => $p->post_content, 'excerpt' => $p->post_excerpt, 'meta' => self::mask( self::meta_of( $p->ID ) ) );
+		return array( 'id' => $p->ID, 'type' => $p->post_type, 'status' => $p->post_status, 'title' => $p->post_title, 'slug' => $p->post_name, 'url' => get_permalink( $p ), 'content' => $p->post_content, 'excerpt' => $p->post_excerpt, 'meta' => self::mask( array_filter( self::meta_of( $p->ID ), function ( $k ) {
+			// Zwischenspeicher des Baukastens: groß und ohne Nutzen.
+			return ! preg_match( '/^_elementor_(css|element_cache|page_assets|controls_usage)/', $k );
+		}, ARRAY_FILTER_USE_KEY ) ) );
+	}
+
+	/** Sucht den Text in Zeichenketten, Feldern und JSON; liefert den Ausschnitt um die erste Fundstelle. */
+	private static function hit( $value, $text ) {
+		if ( is_string( $value ) && '' !== $value && ( '[' === $value[0] || '{' === $value[0] ) ) {
+			$json = json_decode( $value, true );
+			$value = is_array( $json ) ? $json : $value;
+		}
+		if ( is_array( $value ) || is_object( $value ) ) {
+			foreach ( (array) $value as $v ) {
+				$found = self::hit( $v, $text );
+				if ( null !== $found ) {
+					return $found;
+				}
+			}
+			return null;
+		}
+		$value = (string) $value;
+		$pos   = mb_stripos( $value, $text );
+		if ( false === $pos ) {
+			return null;
+		}
+		return trim( preg_replace( '/\s+/u', ' ', mb_substr( $value, max( 0, $pos - 60 ), mb_strlen( $text ) + 120 ) ) );
+	}
+
+	private static function find_text( $a ) {
+		global $wpdb;
+		$text = trim( (string) $a['text'] );
+		if ( mb_strlen( $text ) < 3 ) {
+			throw new Exception( 'Mindestens 3 Zeichen.' );
+		}
+		$out   = array();
+		$types = array_values( array_filter( array_unique( array_merge( get_post_types(), self::DESIGN_TYPES ) ), array( __CLASS__, 'type_allowed_public' ) ) );
+		$like  = '%' . $wpdb->esc_like( $text ) . '%';
+		// Elementor speichert JSON: Umlaute stehen dort als \u00f6, Schrägstriche als \/.
+		$json  = '%' . $wpdb->esc_like( substr( wp_json_encode( $text ), 1, -1 ) ) . '%';
+		$in    = implode( ',', array_fill( 0, count( $types ), '%s' ) );
+		$ids   = $wpdb->get_col( $wpdb->prepare( // phpcs:ignore -- $in enthält nur Platzhalter.
+			"SELECT ID FROM {$wpdb->posts} p WHERE post_type IN ($in) AND post_status IN ('publish','draft','private','pending','future','inherit')
+			AND ( post_title LIKE %s OR post_content LIKE %s OR post_excerpt LIKE %s OR EXISTS ( SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id = p.ID
+			AND m.meta_key IN ('_elementor_data','_bricks_page_content_2','_menu_item_url') AND ( m.meta_value LIKE %s OR m.meta_value LIKE %s ) ) )
+			ORDER BY post_status = 'publish' DESC, post_modified DESC LIMIT 50",
+			array_merge( $types, array( $like, $like, $like, $like, $json ) )
+		) );
+		foreach ( $ids as $id ) {
+			$p      = get_post( $id );
+			$fields = array( 'title' => $p->post_title, 'content' => $p->post_content, 'excerpt' => $p->post_excerpt );
+			foreach ( array( '_elementor_data', '_bricks_page_content_2', '_menu_item_url' ) as $key ) {
+				$fields[ $key ] = get_post_meta( $p->ID, $key, true );
+			}
+			foreach ( $fields as $field => $value ) {
+				$found = self::hit( $value, $text );
+				if ( null !== $found ) {
+					$out[] = array( 'id' => $p->ID, 'type' => $p->post_type, 'status' => $p->post_status, 'title' => $p->post_title, 'field' => $field, 'snippet' => $found );
+					break;
+				}
+			}
+		}
+		// Vorlagen, die noch in den Theme-Dateien liegen, stehen nicht in der Datenbank.
+		if ( wp_is_block_theme() ) {
+			foreach ( array( 'wp_template', 'wp_template_part' ) as $type ) {
+				foreach ( get_block_templates( array(), $type ) as $x ) {
+					$found = $x->wp_id ? null : self::hit( $x->content, $text );
+					if ( null !== $found ) {
+						$out[] = array( 'template' => $x->id, 'kind' => 'wp_template' === $type ? 'template' : 'part', 'snippet' => $found );
+					}
+				}
+			}
+		}
+		$options = array_merge( array( 'blogname', 'blogdescription' ), $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'widget_' ) . '%' ) ) );
+		foreach ( $options as $name ) {
+			$found = self::hit( self::mask( \get_option( $name ) ), $text );
+			if ( null !== $found ) {
+				$out[] = array( 'option' => $name, 'snippet' => $found );
+			}
+		}
+		foreach ( (array) get_theme_mods() as $name => $value ) {
+			$found = self::hit( self::mask( array( $name => $value ) ), $text );
+			if ( null !== $found ) {
+				$out[] = array( 'theme_mod' => $name, 'snippet' => $found );
+			}
+		}
+		$found = self::hit( wp_get_custom_css(), $text );
+		if ( null !== $found ) {
+			$out[] = array( 'css' => 'Zusätzliches CSS', 'snippet' => $found );
+		}
+		return array( 'total' => count( $out ), 'hits' => $out, 'note' => $out ? 'Höchstens 50 Seiten und Beiträge.' : 'Nichts gefunden. Texte aus Theme-Dateien oder Plugins stehen nicht in der Datenbank.' );
+	}
+
+	public static function type_allowed_public( $type ) {
+		return self::type_allowed( $type );
 	}
 
 	private static function create_content( $a ) {

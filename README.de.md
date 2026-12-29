@@ -1,5 +1,13 @@
 # Werkbank
 
+![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
+![Version 0.7.0](https://img.shields.io/badge/version-0.7.0-informational)
+![WordPress 6.2+](https://img.shields.io/badge/WordPress-6.2%2B-21759b?logo=wordpress&logoColor=white)
+![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)
+![Node 18+](https://img.shields.io/badge/Node.js-18%2B-5fa04e?logo=nodedotjs&logoColor=white)
+![MCP](https://img.shields.io/badge/protocol-MCP-121416)
+![Status: early](https://img.shields.io/badge/status-early-orange)
+
 ![Die Werkbank-Seite in WordPress](docs/werkbank.png)
 
 Befristeter MCP-Zugang zu einer WordPress-Seite, für Umbauten mit Claude. Von [pxl.systems](https://pxl.systems). English: [README.md](README.md)
@@ -35,6 +43,10 @@ Was pro Kunde per SSH nötig war, wandert als Werkzeug in dieses Plugin.
 ## Baukästen
 
 `page_outline` und `element_change` arbeiten mit Elementor, Divi 4 und 5, WPBakery, Bricks (nur ändern) und Blöcken. Mit installiertem Elementor 4.4.4 geprüft (klassische Widgets: lesen, ändern, kopieren, undo), nicht mit Atomic-Elementen. Divi, WPBakery und Bricks nur am Datenformat. YOOtheme, Beaver: nur `get_content` und `update_content`.
+
+## Finden
+
+`find_text` sagt, wo ein Text steht: Seiten, Baukasten-Layouts, Vorlagen, Menüs, Widgets, Theme-Einstellungen und CSS.
 
 ## Andocken
 

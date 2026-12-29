@@ -16,6 +16,11 @@ class Werkbank_Admin {
 		} );
 	}
 
+	/** Deutsch für deutsche Benutzer, sonst Englisch. */
+	private static function t( $de, $en ) {
+		return 0 === strpos( determine_locale(), 'de' ) ? $de : $en;
+	}
+
 	/** Führt ein abgeschicktes Formular aus. Liefert neuen Schlüssel und Meldung. */
 	private static function handle() {
 		$out = array( 'token' => '', 'ok' => '', 'error' => '' );
@@ -29,21 +34,57 @@ class Werkbank_Admin {
 				$out['token'] = Werkbank_Access::create( get_current_user_id(), isset( $_POST['days'] ) ? (int) $_POST['days'] : 3, isset( $_POST['mode'] ) ? sanitize_key( $_POST['mode'] ) : 'direct', ! empty( $_POST['install'] ) );
 			} elseif ( 'revoke' === $do ) {
 				Werkbank_Access::revoke();
-				$out['ok'] = 'Zugang gesperrt.';
+				$out['ok'] = self::t( 'Zugang gesperrt.', 'Access locked.' );
 			} elseif ( 'approve' === $do && current_user_can( 'publish_pages' ) ) {
 				Werkbank_Review::approve( $id, ! empty( $_POST['force'] ) );
-				$out['ok'] = 'Freigegeben und live.';
+				$out['ok'] = self::t( 'Freigegeben und live.', 'Approved and live.' );
 			} elseif ( 'discard' === $do && get_post_meta( $id, '_werkbank_review', true ) ) {
 				wp_trash_post( $id );
-				$out['ok'] = 'Entwurf verworfen.';
+				$out['ok'] = self::t( 'Entwurf verworfen.', 'Draft discarded.' );
 			} elseif ( 'undo' === $do ) {
 				require_once ABSPATH . 'wp-admin/includes/plugin.php';
-				$out['ok'] = 'Zurückgenommen: ' . Werkbank_Journal::undo( $id );
+				$out['ok'] = self::t( 'Zurückgenommen: ', 'Undone: ' ) . self::readable( Werkbank_Journal::undo( $id ) );
 			}
 		} catch ( Exception $e ) {
 			$out['error'] = $e->getMessage();
 		}
 		return $out;
+	}
+
+	/** Feld- und Einstellungsnamen im Protokoll für Menschen; wirkt auch auf alte Einträge. */
+	private static function readable( $note ) {
+		$fields = array(
+			'post_title' => self::t( 'Titel', 'title' ), 'post_content' => 'Text', 'post_excerpt' => self::t( 'Kurztext', 'excerpt' ), 'post_status' => 'Status', 'post_name' => self::t( 'Adresse', 'address' ),
+			'_wp_page_template' => self::t( 'Seitenvorlage', 'page template' ), '_thumbnail_id' => self::t( 'Beitragsbild', 'featured image' ), '_wp_attachment_image_alt' => self::t( 'Alternativtext', 'alt text' ),
+			'_elementor_data' => 'Elementor-Layout', '_bricks_page_content_2' => 'Bricks-Layout',
+		);
+		$options = array(
+			'blogname' => self::t( 'Name der Website', 'site title' ), 'blogdescription' => self::t( 'Untertitel', 'tagline' ), 'posts_per_page' => self::t( 'Beiträge je Seite', 'posts per page' ),
+			'date_format' => self::t( 'Datumsformat', 'date format' ), 'time_format' => self::t( 'Zeitformat', 'time format' ), 'timezone_string' => self::t( 'Zeitzone', 'time zone' ), 'permalink_structure' => self::t( 'Adressformat', 'permalinks' ),
+		);
+		if ( preg_match( '/^(Geändert: .*) \(([^()]*)\)$/s', $note, $m ) ) {
+			$names = array();
+			foreach ( explode( ', ', $m[2] ) as $key ) {
+				$names[] = isset( $fields[ $key ] ) ? $fields[ $key ] : self::t( 'weiteres Feld', 'another field' );
+			}
+			return self::english( $m[1] ) . ' (' . implode( ', ', array_unique( $names ) ) . ')';
+		}
+		if ( preg_match( '/^Einstellung (\S+)$/', $note, $m ) && isset( $options[ $m[1] ] ) ) {
+			return self::t( 'Einstellung: ', 'Setting: ' ) . $options[ $m[1] ];
+		}
+		return self::english( strtr( $note, array( 'Begriff in category' => self::t( 'Kategorie', 'Category' ), 'Begriff in post_tag' => self::t( 'Schlagwort', 'Tag' ), ' (ohne undo)' => self::t( ' (nicht rücknehmbar)', ' (cannot be undone)' ) ) ) );
+	}
+
+	/** Protokolltexte sind deutsch gespeichert; für andere Sprachen den Anfang übersetzen. */
+	private static function english( $note ) {
+		if ( '' === self::t( 'de', '' ) ) {
+			$note = strtr( $note, array(
+				'Geändert: ' => 'Changed: ', 'Entwurf angelegt: ' => 'Draft created: ', 'Freigegeben: ' => 'Approved: ', 'Aktiviert: ' => 'Activated: ', 'Deaktiviert: ' => 'Deactivated: ',
+				'Zusätzliches CSS' => 'Additional CSS', 'Ability ausgeführt: ' => 'Ability run: ', 'Bild hochgeladen' => 'Image uploaded', 'Bild importiert' => 'Image imported', 'Globale Stile' => 'Global styles',
+				'Theme-Einstellung ' => 'Theme setting ', 'Einstellung ' => 'Setting ', 'Alternativtext für Bild ' => 'Alt text for image ', 'Menüeintrag ' => 'Menu item ', 'Startseite: ' => 'Front page: ', 'Vorlage ' => 'Template ', 'Begriffe: ' => 'Terms: ',
+			) );
+		}
+		return $note;
 	}
 
 	private static function button( $do, $label, $item = 0, $class = '', $extra = '' ) {
@@ -66,7 +107,7 @@ class Werkbank_Admin {
 		}
 		$result = self::handle();
 		echo '<div class="wrap wbk"><header><div class="wbk-marke"><b>Werkbank</b><a href="https://pxl.systems" target="_blank" rel="noopener">powered by pxl.systems</a></div>';
-		echo '<nav><a href="#wbk-zugang">Zugang</a><a href="#wbk-aenderungen">Änderungen</a></nav></header><div class="wbk-spalte">';
+		echo '<nav><a href="#wbk-zugang">' . esc_html( self::t( 'Zugang', 'Access' ) ) . '</a><a href="#wbk-aenderungen">' . esc_html( self::t( 'Änderungen', 'Changes' ) ) . '</a></nav></header><div class="wbk-spalte">';
 		// Meldungen anderer Plugins setzt WordPress hinter diese Marke.
 		echo '<hr class="wp-header-end">';
 		foreach ( array( 'ok' => 'status', 'error' => 'alert' ) as $key => $role ) {
@@ -82,86 +123,86 @@ class Werkbank_Admin {
 		self::changes();
 		self::form();
 		echo '<section>';
-		echo '<details><summary>Was der Zugang darf</summary><p>Inhalte, Design, Menüs, Einstellungen und vorhandene Plugins ändern. Er wirkt wie ein Administrator.</p></details>';
-		echo '<details><summary>Wofür es kein Werkzeug gibt</summary><p>Bestellungen und Formulareinträge lesen, Benutzer und Passwörter ändern.</p></details>';
-		echo '</section></div><footer><span>Nach der Arbeit sperren und das Plugin löschen.</span><span>powered by <a href="https://pxl.systems" target="_blank" rel="noopener">pxl.systems</a></span></footer></div>';
+		echo '<details><summary>' . esc_html( self::t( 'Was der Zugang darf', 'What the access can do' ) ) . '</summary><p>' . esc_html( self::t( 'Inhalte, Design, Menüs, Einstellungen und vorhandene Plugins ändern. Er wirkt wie ein Administrator.', 'Change content, design, menus, settings and installed plugins. It works like an administrator.' ) ) . '</p></details>';
+		echo '<details><summary>' . esc_html( self::t( 'Wofür es kein Werkzeug gibt', 'What there is no tool for' ) ) . '</summary><p>' . esc_html( self::t( 'Bestellungen und Formulareinträge lesen, Benutzer und Passwörter ändern.', 'Reading orders and form entries, changing users and passwords.' ) ) . '</p></details>';
+		echo '</section></div><footer><span>' . esc_html( self::t( 'Nach der Arbeit sperren und das Plugin löschen.', 'Lock and delete the plugin when done.' ) ) . '</span><span>powered by <a href="https://pxl.systems" target="_blank" rel="noopener">pxl.systems</a></span></footer></div>';
 	}
 
 	private static function status() {
 		$a = Werkbank_Access::info();
 		echo '<section id="wbk-zugang" class="wbk-start">';
 		if ( ! $a ) {
-			echo '<h1>Geschlossen. <span>Kein Schlüssel ist gültig.</span></h1></section>';
+			echo '<h1>' . esc_html( self::t( 'Geschlossen.', 'Closed.' ) ) . ' <span>' . esc_html( self::t( 'Kein Schlüssel ist gültig.', 'No key is valid.' ) ) . '</span></h1></section>';
 			return;
 		}
 		$days = (int) ceil( ( $a['expires'] - time() ) / DAY_IN_SECONDS );
-		$left = $days > 1 ? 'Offen für ' . $days . ' Tage.' : 'Offen, weniger als 1 Tag.';
-		echo '<h1>' . esc_html( $left ) . ' <span>Bis ' . esc_html( wp_date( 'j. F, H:i', $a['expires'] ) ) . ' Uhr.</span></h1>';
-		echo '<p class="wbk-intro">' . ( 'review' === Werkbank_Access::mode() ? 'Live geht nur, was du freigibst.' : 'Änderungen gehen direkt live.' ) . ' ';
-		echo Werkbank_Access::may_install() ? 'Neue Plugins sind erlaubt.' : 'Neue Plugins sind gesperrt.';
-		echo ' ' . esc_html( empty( $a['used'] ) ? 'Noch nicht genutzt.' : 'Zuletzt genutzt vor ' . human_time_diff( $a['used'] ) . '.' ) . '</p>';
-		self::button( 'revoke', 'Zugang sperren', 0, 'wbk-gefahr' );
+		$left = $days > 1 ? sprintf( self::t( 'Offen für %d Tage.', 'Open for %d days.' ), $days ) : self::t( 'Offen, weniger als 1 Tag.', 'Open, less than a day.' );
+		echo '<h1>' . esc_html( $left ) . ' <span>' . esc_html( sprintf( self::t( 'Bis %s Uhr.', 'Until %s.' ), wp_date( self::t( 'j. F, H:i', 'F j, H:i' ), $a['expires'] ) ) ) . '</span></h1>';
+		echo '<p class="wbk-intro">' . esc_html( 'review' === Werkbank_Access::mode() ? self::t( 'Live geht nur, was du freigibst.', 'Only what you approve goes live.' ) : self::t( 'Änderungen gehen direkt live.', 'Changes go live directly.' ) ) . ' ';
+		echo esc_html( Werkbank_Access::may_install() ? self::t( 'Neue Plugins sind erlaubt.', 'New plugins are allowed.' ) : self::t( 'Neue Plugins sind gesperrt.', 'New plugins are blocked.' ) );
+		echo ' ' . esc_html( empty( $a['used'] ) ? self::t( 'Noch nicht genutzt.', 'Not used yet.' ) : sprintf( self::t( 'Zuletzt genutzt vor %s.', 'Last used %s ago.' ), human_time_diff( $a['used'] ) ) ) . '</p>';
+		self::button( 'revoke', self::t( 'Zugang sperren', 'Lock access' ), 0, 'wbk-gefahr' );
 		echo '</section>';
 	}
 
 	private static function token( $token ) {
 		$url = rest_url( 'werkbank/v1/mcp' );
-		echo '<section class="wbk-karte"><h2>Dein Schlüssel.</h2><p>Er wird nur jetzt angezeigt. Erst den Befehl im Terminal starten, dann den Schlüssel einfügen.</p>';
+		echo '<section class="wbk-karte"><h2>' . esc_html( self::t( 'Dein Schlüssel.', 'Your key.' ) ) . '</h2><p>' . esc_html( self::t( 'Er wird nur jetzt angezeigt. Erst den Befehl im Terminal starten, dann den Schlüssel einfügen.', 'It is shown only now. Run the command in your terminal first, then paste the key.' ) ) . '</p>';
 		self::copy( 'werkbank add ' . home_url() );
 		self::copy( $token );
-		echo '<details><summary>Ohne Zentrale, nur diese Seite</summary>';
+		echo '<details><summary>' . esc_html( self::t( 'Ohne Zentrale, nur diese Seite', 'Without the hub, this site only' ) ) . '</summary>';
 		self::copy( 'claude mcp add --transport http werkbank-' . sanitize_title( wp_parse_url( home_url(), PHP_URL_HOST ) ) . ' ' . $url . ' --header "Authorization: Bearer ' . $token . '"' );
 		echo '</details></section>';
 	}
 
 	private static function copy( $text ) {
-		echo '<div class="wbk-kopie"><code>' . esc_html( $text ) . '</code><button type="button" class="wbk-knopf" onclick="var b=this;navigator.clipboard&amp;&amp;navigator.clipboard.writeText(b.previousElementSibling.textContent).then(function(){b.textContent=\'Kopiert\'})">Kopieren</button></div>';
+		echo '<div class="wbk-kopie"><code>' . esc_html( $text ) . '</code><button type="button" class="wbk-knopf" onclick="var b=this;navigator.clipboard&amp;&amp;navigator.clipboard.writeText(b.previousElementSibling.textContent).then(function(){b.textContent=\'' . esc_js( self::t( 'Kopiert', 'Copied' ) ) . '\'})">' . esc_html( self::t( 'Kopieren', 'Copy' ) ) . '</button></div>';
 	}
 
 	private static function waiting() {
 		foreach ( Werkbank_Review::waiting() as $p ) {
 			$review = (array) get_post_meta( $p->ID, '_werkbank_review', true );
 			$source = (int) get_post_meta( $p->ID, '_werkbank_source', true );
-			echo '<section class="wbk-karte"><h2>Ein Entwurf wartet auf dich.</h2>';
-			echo '<p><b>' . esc_html( $source ? get_the_title( $source ) : $p->post_title . ' (neue Seite)' ) . '</b></p>';
+			echo '<section class="wbk-karte"><h2>' . esc_html( self::t( 'Ein Entwurf wartet auf dich.', 'A draft is waiting for you.' ) ) . '</h2>';
+			echo '<p><b>' . esc_html( $source ? get_the_title( $source ) : $p->post_title . self::t( ' (neue Seite)', ' (new page)' ) ) . '</b></p>';
 			if ( ! empty( $review['note'] ) ) {
 				echo '<p>' . nl2br( esc_html( $review['note'] ) ) . '</p>';
 			}
-			echo '<p><a target="_blank" href="' . esc_url( get_preview_post_link( $p->ID ) ) . '">Entwurf ansehen</a>';
+			echo '<p><a target="_blank" href="' . esc_url( get_preview_post_link( $p->ID ) ) . '">' . esc_html( self::t( 'Entwurf ansehen', 'View draft' ) ) . '</a>';
 			if ( $source ) {
-				echo ' · <a target="_blank" href="' . esc_url( get_permalink( $source ) ) . '">Live-Seite ansehen</a>';
+				echo ' · <a target="_blank" href="' . esc_url( get_permalink( $source ) ) . '">' . esc_html( self::t( 'Live-Seite ansehen', 'View live page' ) ) . '</a>';
 			}
 			echo '</p>';
 			if ( $source && get_post( $source ) ) {
-				$diff = wp_text_diff( Werkbank_Review::text( $source ), Werkbank_Review::text( $p->ID ), array( 'title_left' => 'Live', 'title_right' => 'Entwurf', 'show_split_view' => true ) );
-				echo '<details><summary>Textänderungen</summary>' . ( $diff ? $diff : '<p>Keine Textänderung, nur Gestaltung.</p>' ) . '</details>'; // phpcs:ignore -- wp_text_diff liefert fertiges HTML.
+				$diff = wp_text_diff( Werkbank_Review::text( $source ), Werkbank_Review::text( $p->ID ), array( 'title_left' => 'Live', 'title_right' => self::t( 'Entwurf', 'Draft' ), 'show_split_view' => true ) );
+				echo '<details><summary>' . esc_html( self::t( 'Textänderungen', 'Text changes' ) ) . '</summary>' . ( $diff ? $diff : '<p>' . esc_html( self::t( 'Keine Textänderung, nur Gestaltung.', 'No text changes, design only.' ) ) . '</p>' ) . '</details>'; // phpcs:ignore -- wp_text_diff liefert fertiges HTML.
 			}
 			echo '<div class="wbk-reihe">';
-			self::button( 'approve', 'Freigeben', $p->ID, 'wbk-haupt', Werkbank_Review::conflict( $p->ID, $source ) ? '<label class="wbk-haken"><input type="checkbox" name="force" value="1" required> Live-Seite wurde inzwischen geändert, trotzdem überschreiben</label>' : '' );
-			self::button( 'discard', 'Verwerfen', $p->ID );
+			self::button( 'approve', self::t( 'Freigeben', 'Approve' ), $p->ID, 'wbk-haupt', Werkbank_Review::conflict( $p->ID, $source ) ? '<label class="wbk-haken"><input type="checkbox" name="force" value="1" required> ' . esc_html( self::t( 'Live-Seite wurde inzwischen geändert, trotzdem überschreiben', 'The live page has changed since, overwrite anyway' ) ) . '</label>' : '' );
+			self::button( 'discard', self::t( 'Verwerfen', 'Discard' ), $p->ID );
 			echo '</div></section>';
 		}
 	}
 
 	private static function changes() {
 		$all = array_reverse( Werkbank_Journal::all() );
-		echo '<section id="wbk-aenderungen"><h2>' . esc_html( $all ? 'Was geändert wurde.' : 'Noch nichts geändert.' ) . '</h2>';
+		echo '<section id="wbk-aenderungen"><h2>' . esc_html( $all ? self::t( 'Was geändert wurde.', 'What has changed.' ) : self::t( 'Noch nichts geändert.', 'Nothing changed yet.' ) ) . '</h2>';
 		if ( $all ) {
 			echo '<ul>';
 			foreach ( $all as $n => $e ) {
 				if ( 10 === $n ) {
-					echo '</ul><details><summary>Ältere Änderungen</summary><ul>';
+					echo '</ul><details><summary>' . esc_html( self::t( 'Ältere Änderungen', 'Older changes' ) ) . '</summary><ul>';
 				}
 				if ( 50 === $n ) {
 					break;
 				}
-				echo '<li><div>' . esc_html( $e['note'] ) . '<small>' . esc_html( wp_date( 'd.m. H:i', $e['at'] ) ) . '</small></div>';
+				echo '<li><div>' . esc_html( self::readable( $e['note'] ) ) . '<small>' . esc_html( wp_date( self::t( 'd.m. H:i', 'M j, H:i' ), $e['at'] ) ) . '</small></div>';
 				if ( $e['undone'] ) {
-					echo '<small>zurückgenommen</small>';
+					echo '<small>' . esc_html( self::t( 'zurückgenommen', 'undone' ) ) . '</small>';
 				} elseif ( 'external' === $e['type'] ) {
-					echo '<small>bleibt so</small>';
+					echo '<small>' . esc_html( self::t( 'bleibt so', 'permanent' ) ) . '</small>';
 				} else {
-					self::button( 'undo', 'Zurücknehmen', $e['id'] );
+					self::button( 'undo', self::t( 'Zurücknehmen', 'Undo' ), $e['id'] );
 				}
 				echo '</li>';
 			}
@@ -171,14 +212,14 @@ class Werkbank_Admin {
 	}
 
 	private static function form() {
-		echo '<section><h2>Neuer Schlüssel.</h2><form method="post" class="wbk-neu">';
+		echo '<section><h2>' . esc_html( self::t( 'Neuer Schlüssel.', 'New key.' ) ) . '</h2><form method="post" class="wbk-neu">';
 		wp_nonce_field( 'werkbank' );
-		echo '<fieldset><legend>Gültig für</legend>';
-		self::chips( 'days', array( 3 => '3 Tage', 7 => '7 Tage', 14 => '14 Tage' ), 3 );
-		echo '</fieldset><fieldset><legend>Änderungen</legend>';
-		self::chips( 'mode', array( 'direct' => 'direkt live', 'review' => 'erst nach Freigabe' ), 'direct' );
-		echo '</fieldset><label class="wbk-haken"><input type="checkbox" name="install" value="1"> Neue Plugins erlauben</label>';
-		echo '<button class="wbk-knopf wbk-haupt" name="werkbank_action" value="create">Schlüssel erzeugen</button>';
-		echo '<small>Der bisherige Schlüssel wird damit ungültig.</small></form></section>';
+		echo '<fieldset><legend>' . esc_html( self::t( 'Gültig für', 'Valid for' ) ) . '</legend>';
+		self::chips( 'days', array( 3 => self::t( '3 Tage', '3 days' ), 7 => self::t( '7 Tage', '7 days' ), 14 => self::t( '14 Tage', '14 days' ) ), 3 );
+		echo '</fieldset><fieldset><legend>' . esc_html( self::t( 'Änderungen', 'Changes' ) ) . '</legend>';
+		self::chips( 'mode', array( 'direct' => self::t( 'direkt live', 'live directly' ), 'review' => self::t( 'erst nach Freigabe', 'after approval' ) ), 'direct' );
+		echo '</fieldset><label class="wbk-haken"><input type="checkbox" name="install" value="1"> ' . esc_html( self::t( 'Neue Plugins erlauben', 'Allow new plugins' ) ) . '</label>';
+		echo '<button class="wbk-knopf wbk-haupt" name="werkbank_action" value="create">' . esc_html( self::t( 'Schlüssel erzeugen', 'Create key' ) ) . '</button>';
+		echo '<small>' . esc_html( self::t( 'Der bisherige Schlüssel wird damit ungültig.', 'This invalidates the previous key.' ) ) . '</small></form></section>';
 	}
 }
