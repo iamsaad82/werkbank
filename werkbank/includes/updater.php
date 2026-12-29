@@ -19,12 +19,13 @@ class Werkbank_Updater {
 	public static function init() {
 		add_filter( 'update_plugins_github.com', array( __CLASS__, 'update' ), 10, 3 );
 		add_filter( 'plugins_api', array( __CLASS__, 'details' ), 10, 3 );
-		// „Erneut prüfen“ unter Aktualisierungen soll wirklich neu nachsehen.
+		// „Erneut suchen“ unter Aktualisierungen soll wirklich neu nachsehen. Priorität 9, weil
+		// WordPress selbst auf 10 sucht und dabei sonst noch den alten Stand bekommt.
 		add_action( 'load-update-core.php', function () {
 			if ( ! empty( $_GET['force-check'] ) ) { // phpcs:ignore -- nur Zwischenspeicher leeren.
 				delete_site_transient( self::CACHE );
 			}
-		} );
+		}, 9 );
 	}
 
 	private static function file() {
