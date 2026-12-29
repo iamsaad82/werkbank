@@ -50,17 +50,17 @@ class Werkbank_Types {
 	}
 
 	/** Legt das kleine Plugin an, das die Typen registriert. Der Code ist fest, Eingaben sind nur Daten. */
-	private static function companion() {
-		$target = WP_PLUGIN_DIR . '/' . self::PLUGIN;
-		$source = dirname( __DIR__ ) . '/companion/werkbank-inhaltstypen.php';
+	public static function companion( $plugin = self::PLUGIN, $name = 'Inhaltstypen-Plugin' ) {
+		$target = WP_PLUGIN_DIR . '/' . $plugin;
+		$source = dirname( __DIR__ ) . '/companion/' . basename( $plugin );
 		if ( ! file_exists( $target ) || md5_file( $target ) !== md5_file( $source ) ) {
 			if ( ! wp_is_file_mod_allowed( 'werkbank' ) || ! wp_mkdir_p( dirname( $target ) ) || ! copy( $source, $target ) ) {
-				throw new Exception( 'Das Inhaltstypen-Plugin lässt sich auf diesem Server nicht anlegen.' );
+				throw new Exception( 'Das ' . $name . ' lässt sich auf diesem Server nicht anlegen.' );
 			}
 			wp_clean_plugins_cache( false );
 		}
-		if ( ! is_plugin_active( self::PLUGIN ) ) {
-			$r = activate_plugin( self::PLUGIN );
+		if ( ! is_plugin_active( $plugin ) ) {
+			$r = activate_plugin( $plugin );
 			if ( is_wp_error( $r ) ) {
 				throw new Exception( $r->get_error_message() );
 			}

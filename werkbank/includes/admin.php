@@ -81,7 +81,7 @@ class Werkbank_Admin {
 			$note = strtr( $note, array(
 				'Geändert: ' => 'Changed: ', 'Entwurf angelegt: ' => 'Draft created: ', 'Freigegeben: ' => 'Approved: ', 'Aktiviert: ' => 'Activated: ', 'Deaktiviert: ' => 'Deactivated: ',
 				'Zusätzliches CSS' => 'Additional CSS', 'Ability ausgeführt: ' => 'Ability run: ', 'Bild hochgeladen' => 'Image uploaded', 'Bild importiert' => 'Image imported', 'Globale Stile' => 'Global styles',
-				'Theme-Einstellung ' => 'Theme setting ', 'Einstellung ' => 'Setting ', 'Alternativtext für Bild ' => 'Alt text for image ', 'Menüeintrag ' => 'Menu item ', 'Startseite: ' => 'Front page: ', 'Vorlage ' => 'Template ', 'Begriffe: ' => 'Terms: ',
+				'Theme-Einstellung ' => 'Theme setting ', 'Einstellung ' => 'Setting ', 'Alternativtext für Bild ' => 'Alt text for image ', 'Menüeintrag ' => 'Menu item ', 'Startseite: ' => 'Front page: ', 'Weiterleitung entfernt: ' => 'Redirect removed: ', 'Weiterleitung: ' => 'Redirect: ', 'Vorlage ' => 'Template ', 'Begriffe: ' => 'Terms: ',
 			) );
 		}
 		return $note;

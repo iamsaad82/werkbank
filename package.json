@@ -1,6 +1,6 @@
 {
   "name": "werkbank-hub",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "One MCP connection for many WordPress sites running the Werkbank plugin.",
   "private": true,
   "type": "module",

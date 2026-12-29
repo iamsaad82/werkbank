@@ -981,6 +981,70 @@
   }
  },
  {
+  "name": "seo_snapshot",
+  "description": "Vor einem Umbau festhalten, was Suchmaschinen sehen (Adressen, Titel, Beschreibung, H1, noindex). In Paketen: mit next_offset weiter, bis es null ist.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "offset": {
+     "type": "integer"
+    },
+    "replace": {
+     "type": "boolean"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": true
+  }
+ },
+ {
+  "name": "seo_compare",
+  "description": "Nach dem Umbau mit dem Stand vergleichen: verschwundene Adressen, geänderte Titel und Überschriften, neues noindex, neue Adressen. In Paketen über next_offset.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "offset": {
+     "type": "integer"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true
+  }
+ },
+ {
+  "name": "redirects",
+  "description": "Dauerhafte Weiterleitungen für verschwundene Adressen auflisten, anlegen (from: /alter-pfad, to: /neuer-pfad) oder entfernen. Wirkt sofort, nur mit Zustimmung.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "list",
+      "add",
+      "remove"
+     ]
+    },
+    "from": {
+     "type": "string"
+    },
+    "to": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": true
+  }
+ },
+ {
   "name": "list_changes",
   "description": "Protokoll der Änderungen.",
   "inputSchema": {

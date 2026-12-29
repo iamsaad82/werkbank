@@ -95,6 +95,9 @@ class Werkbank_Tools {
 			$t( 'list_terms', 'Begriffe einer Taxonomie.', array( 'taxonomy' => $s ), array( 'taxonomy' ), true ),
 			$t( 'save_term', 'Begriff anlegen, mit id ändern.', array( 'taxonomy' => $s, 'id' => $i, 'name' => $s, 'slug' => $s, 'parent' => $i, 'description' => $s ), array( 'taxonomy' ) ),
 			$t( 'set_terms', 'Begriffe eines Inhalts ersetzen (Namen oder Kennungen; neue Namen werden angelegt).', array( 'id' => $i, 'taxonomy' => $s, 'terms' => array( 'type' => 'array', 'items' => new stdClass() ) ), array( 'id', 'taxonomy', 'terms' ) ),
+			$t( 'seo_snapshot', 'Vor einem Umbau festhalten, was Suchmaschinen sehen (Adressen, Titel, Beschreibung, H1, noindex). In Paketen: mit next_offset weiter, bis es null ist.', array( 'offset' => $i, 'replace' => array( 'type' => 'boolean' ) ) ),
+			$t( 'seo_compare', 'Nach dem Umbau mit dem Stand vergleichen: verschwundene Adressen, geänderte Titel und Überschriften, neues noindex, neue Adressen. In Paketen über next_offset.', array( 'offset' => $i ), array(), true ),
+			$t( 'redirects', 'Dauerhafte Weiterleitungen für verschwundene Adressen auflisten, anlegen (from: /alter-pfad, to: /neuer-pfad) oder entfernen. Wirkt sofort, nur mit Zustimmung.', array( 'action' => array( 'type' => 'string', 'enum' => array( 'list', 'add', 'remove' ) ), 'from' => $s, 'to' => $s ), array( 'action' ) ),
 			$t( 'list_changes', 'Protokoll der Änderungen.', array(), array(), true ),
 			$t( 'undo', 'Eine Änderung aus dem Protokoll zurücknehmen.', array( 'change' => $i ), array( 'change' ) ),
 		);
@@ -106,6 +109,13 @@ class Werkbank_Tools {
 			throw new Exception( 'Unbekanntes Werkzeug.' );
 		}
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		foreach ( self::definitions() as $def ) {
+			foreach ( $def['name'] === $name && isset( $def['inputSchema']['required'] ) ? $def['inputSchema']['required'] : array() as $key ) {
+				if ( ! isset( $a[ $key ] ) ) {
+					throw new Exception( 'Angabe fehlt: ' . $key );
+				}
+			}
+		}
 		return Werkbank_Review::guarded( function () use ( $name, $a ) {
 			return self::$name( $a );
 		} );
@@ -264,6 +274,18 @@ class Werkbank_Tools {
 
 	public static function type_allowed_public( $type ) {
 		return self::type_allowed( $type );
+	}
+
+	private static function seo_snapshot( $a ) {
+		return Werkbank_SEO::snapshot( isset( $a['offset'] ) ? max( 0, (int) $a['offset'] ) : 0, ! empty( $a['replace'] ) );
+	}
+
+	private static function seo_compare( $a ) {
+		return Werkbank_SEO::compare( isset( $a['offset'] ) ? max( 0, (int) $a['offset'] ) : 0 );
+	}
+
+	private static function redirects( $a ) {
+		return Werkbank_SEO::redirects( (string) $a['action'], isset( $a['from'] ) ? $a['from'] : '', isset( $a['to'] ) ? $a['to'] : '' );
 	}
 
 	private static function create_content( $a ) {
